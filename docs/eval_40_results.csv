@@ -1,0 +1,12 @@
+metric,value,detail
+text_model_top1_accuracy,0.9750,39/40
+text_model_top3_accuracy,1.0000,40/40
+text_model_macro_f1,0.9683,40 queries
+text_model_en_accuracy,1.0000,20 EN queries
+text_model_roman_accuracy,0.9000,10 Roman queries
+text_model_ur_accuracy,1.0000,10 Urdu queries
+retriever_recall_at_3,0.6500,26/40
+retriever_mrr_at_3,0.5667,40 queries
+pipeline_answered_rate,1.0000,40/40
+pipeline_false_emergency_rate,0.0000,0/40
+pipeline_output_blocked_rate,0.0000,0/40

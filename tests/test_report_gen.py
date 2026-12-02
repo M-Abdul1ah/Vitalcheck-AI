@@ -99,3 +99,24 @@ def test_text_prediction_included_in_report():
         assert pdf.startswith(b"%PDF")
         assert len(pdf) > len(build_report(SAMPLE, lang))
 
+
+def test_text_prediction_real_schema_included_in_report():
+    text_pred = {
+        "top": [
+            {"label": "eczema", "name": "Eczema (Atopic Dermatitis)", "name_ur": "ایگزیما (خارش اور سوزش زدہ جلد)", "probability": 0.88, "kb_title": "Eczema (atopic dermatitis)"},
+            {"label": "psoriasis", "name": "Psoriasis (Scaly Plaques)", "name_ur": "سورائسس (چنبل، چاندی جیسے چھلکے)", "probability": 0.08, "kb_title": "Psoriasis"},
+        ],
+        "top_label": "eczema",
+        "probability": 0.88,
+        "is_clinical": True,
+        "kb_title": "Eczema (atopic dermatitis)",
+    }
+    with_text = [
+        SAMPLE[0],
+        dict(SAMPLE[1], text_pred=text_pred),
+    ] + SAMPLE[2:]
+    for lang in ("en", "ur"):
+        pdf = build_report(with_text, lang)
+        assert pdf.startswith(b"%PDF")
+        assert len(pdf) > len(build_report(SAMPLE, lang))
+

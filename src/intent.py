@@ -30,6 +30,8 @@ def classify_intent(text: str) -> str:
     toks = _tokens(text)
     if not toks or len(toks) > 6:
         return "other"
+    if " ".join(toks) in {"assalam o alaikum", "assalam u alaikum", "assalam wa alaikum"}:
+        return "greeting"
     if all(tok in THANKS_WORDS for tok in toks):
         return "thanks"
     if all(tok in BYE_WORDS for tok in toks):

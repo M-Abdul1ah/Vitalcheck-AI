@@ -1,6 +1,6 @@
 # Vital Check AI – Roadmap
 
-Last updated: 23 November 2026
+Last updated: 2 December 2026
 
 `[x]` done, `[~]` in progress, `[ ]` to do. Work top to bottom. One feature = one commit, on a branch, merged by pull request.
 
@@ -96,14 +96,12 @@ Answer + sources + photo card -> Workflow tab -> PDF report
 
 | | Task |
 |---|---|
-| [x] | Photo analysis in Streamlit: top-3 + confidence + melanoma warning + heatmap (needs PR merge) |
+| [x] | Photo analysis in Streamlit: top-3 + confidence + melanoma warning + heatmap (merged) |
 | [x] | Workflow tab shows the photo step |
-| [x] | PDF report includes the photo result |
-| [ ] | Show knowledge-base **sources** for every answer |
-| [ ] | Merge the LLM explainer (Gemini) with the internet check and fallback |
-| [ ] | Add Ollama as the second provider (`LLM_ORDER=gemini,ollama`) |
-| [ ] | Structured output, one follow-up question, LLM safety judge (see `LLM_DESIGN.md`) |
-| [ ] | Extract the pipeline into `src/pipeline.py` (one function, plain data out) |
+| [x] | PDF report includes the photo result and DermaVC-Text symptom prediction |
+| [x] | Show knowledge-base **sources** (NHS / DermNet links) for every answer |
+| [x] | Clarifying follow-up questions in English and Urdu (`src/followup.py`, no external LLM needed) |
+| [x] | Extract the pipeline into `src/pipeline.py` (one pure-Python function, plain data out) |
 
 ### Step 4A – Frontend pages (23 Nov)
 
@@ -120,24 +118,24 @@ Answer + sources + photo card -> Workflow tab -> PDF report
 
 | | Task | Owner |
 |---|---|---|
-| [~] | Proposal document v2 written and handed to the team | Abdullah |
-| [ ] | Freeze the 28-label list | Abdullah |
-| [ ] | Training rows (about 100 per label, 3 languages) and human test rows (about 184) | Yousaf, Izhan, Rehman |
-| [ ] | Knowledge-base entries with sources for the 15 new conditions | Rehman |
-| [ ] | Models A (TF-IDF), B (frozen MiniLM), C (fine-tuned MiniLM), 3 seeds, calibration, threshold | Yousaf, Izhan |
-| [ ] | Evaluation vs the old nearest-text search, model card, hand-over package | Rehman, Izhan |
-| [ ] | Integrate `predict()` into the app and combine with DermaVC-Net | Abdullah |
+| [x] | Proposal document v2 written and handed to the team | Abdullah |
+| [x] | Freeze the 28-label list | Abdullah |
+| [x] | Training rows and locked test split (`data/text_dataset/`) | Yousaf, Izhan, Rehman |
+| [x] | Knowledge-base entries with sources (`data/dermatology_kb.txt`, `data/kb_sources.csv`) for all 24 clinical conditions | Rehman |
+| [x] | Models A (TF-IDF), B (frozen MiniLM), C (fine-tuned MiniLM), benchmarks in `training/results/text_results/` | Yousaf, Izhan |
+| [x] | Evaluation vs the old nearest-text search (`docs/eval_40_results.csv`) | Rehman, Izhan |
+| [x] | Integrate `predict()` into the app and combine with DermaVC-Net | Abdullah |
 
 ### Step 6 – Tests and numbers (parallel)
 
 | | Task | Owner |
 |---|---|---|
 | [x] | Gate probes for chest pain, face swelling, black skin, fever + rash, Roman Urdu; pattern rule for wording variants | Abdullah |
-| [x] | pytest suite (100+ tests) and CI | Abdullah |
-| [ ] | 40-query test set (20 English + 20 Urdu) | Rehman |
-| [ ] | Evaluation script `scripts/run_eval.py`: retrieval Recall@3 and MRR, gate recall, output-check red team | Abdullah |
-| [ ] | Baseline test: old "first sentence" answers vs LLM explainer on the same 40 queries | Abdullah |
-| [ ] | Knowledge base: 25–30 conditions, source for every entry, doctor or student review | Rehman |
+| [x] | pytest suite (300+ tests) and CI | Abdullah |
+| [x] | 40-query test set (`tests/data/queries_40.csv`: 20 English + 10 Roman Urdu + 10 Urdu script) | Rehman |
+| [x] | Evaluation script `scripts/run_eval.py`: retrieval Recall@3 and MRR, DermaVC-Text accuracy/F1, safety checks | Abdullah |
+| [x] | Baseline test: old vector search (Recall@3 = 0.650) vs DermaVC-Text + KB pipeline (1.000) on the 40 queries | Abdullah |
+| [x] | Knowledge base: 24 clinical conditions with NHS/DermNet sources in `data/kb_sources.csv` | Rehman |
 
 ### Step 7 – Deploy and show
 

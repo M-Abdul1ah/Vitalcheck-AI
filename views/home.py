@@ -1,18 +1,12 @@
 """Home page: the chat (text + photo), with the Workflow tab. Routed from app.py."""
 import html
 import os
-import time
 
 import streamlit as st
 
-from src.intent import classify_intent
 from src.limits import MAX_INPUT_CHARS as MAX_CHARS, check_input_length, check_rate_limit
-from src.input_guard import is_too_vague
-from src.output_check import apply_output_check
+from src.pipeline import DEFAULT_MIN_MATCH_SCORE, run_pipeline
 from src.report_gen import build_report
-from src.safety_check import check_emergency
-from src.trace import make_trace, ms_since, skipped
-from src.trace import step as trace_step
 from src.vision_agent import ImageError, prepare_image
 from src import skin_model
 from src import text_model
@@ -77,6 +71,8 @@ TEXT = {
         "need_details": "Please tell us a little more so the right information can be found: where on the body is the problem, how long have you had it, is it itchy or painful, and is it spreading? You can also add a photo.",
         "report_error": "The report could not be created.",
         "chunks": "chunks",
+        "followup_title": "Helpful questions to consider (or share with your doctor):",
+        "source_ref": "Source:",
     },
     "ur": {
         "title": "آپ کی جلد کیا کہہ رہی ہے؟",
@@ -131,6 +127,8 @@ TEXT = {
         "need_details": "براہ کرم کچھ مزید بتائیں تاکہ درست معلومات تلاش کی جا سکیں: مسئلہ جسم کے کس حصے میں ہے، کتنے دن سے ہے، کیا خارش یا درد ہے، اور کیا یہ پھیل رہا ہے؟ آپ تصویر بھی شامل کر سکتے ہیں۔",
         "report_error": "رپورٹ نہیں بن سکی۔",
         "chunks": "حصے",
+        "followup_title": "مزید غور کرنے یا ڈاکٹر کو بتانے کے لیے مفید سوالات:",
+        "source_ref": "ماخذ:",
     },
 }
 
@@ -255,6 +253,8 @@ def render_sources(sources, expanded=False):
         for s in sources:
             st.markdown(f"**{s['title']}**")
             st.caption(s["text"][:300] + ("..." if len(s["text"]) > 300 else ""))
+            if s.get("source_name") and s.get("source_url"):
+                st.markdown(f"{t['source_ref']} [{s['source_name']}]({s['source_url']})")
 
 
 def render_vision(v):
@@ -318,34 +318,14 @@ def render_message(m):
                 render_vision(m["vision"])
             elif m.get("photo_note"):
                 st.caption(t["photo_pending"])
+            if m.get("followups"):
+                st.markdown(f"**{t['followup_title']}**")
+                for q in m["followups"]:
+                    st.markdown(f"- {q}")
             render_sources(m.get("sources"))
 
 
-# Below this cosine score a match is treated as "not relevant" (tune it with the 40-query test set).
-MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", "0.30"))
-
-
-def to_sources(chunks):
-    return [{"title": c.split(":")[0].strip(), "text": c} for c in chunks]
-
-
-def build_answer(sources):
-    """Answer text built from the knowledge base matches (no AI model): title + first sentence of each."""
-    if not sources:
-        return t["no_match"]
-    lines = [t["answer_intro"], ""]
-    for s in sources:
-        rest = s["text"].split(":", 1)[-1].strip()
-        first = rest.split(". ")[0].rstrip(".") + "."
-        lines.append(f"- **{s['title']}**: {first}")
-    return "\n".join(lines)
-
-
-def finish(prompt, steps, tone, end, message):
-    """Save the trace and the assistant message, then show the message."""
-    st.session_state.last_trace = make_trace(prompt, steps, tone, end)
-    st.session_state.messages.append(message)
-    render_message(message)
+MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", str(DEFAULT_MIN_MATCH_SCORE)))
 
 
 def handle(prompt, photo=None):
@@ -364,185 +344,23 @@ def handle(prompt, photo=None):
     st.session_state.messages.append({"role": "user", "content": prompt, "photo": photo})
     render_user(prompt, photo)
 
-    urdu = any("\u0600" <= c <= "\u06FF" for c in prompt)
-    language = "Urdu" if urdu else "English"
-    steps = [trace_step(
-        "user", "done", sub="text + photo" if photo else "sent", inn="Chat box",
-        out=f'"{prompt[:60]}" - language: {language}, {len(prompt)} characters',
-        log=f"Message received ({language}, {len(prompt)} characters).",
-    )]
-    steps[-1]["edge"] = "user-safety"
+    vmodel, vision_error = (load_vision() if photo else (None, ""))
+    tmodel, _ = load_text_classifier()
 
-    # 1) emergency gate: plain rules, runs first
-    t0 = time.perf_counter()
-    urgent = check_emergency(prompt)
-    ms = ms_since(t0)
-    if urgent:
-        steps.append(trace_step("safety", "alert", ms=ms, inn="Message text",
-                                out="Red flag matched. Decision: stop and escalate.",
-                                log="Red flag found. Pipeline stopped."))
-        steps[-1]["edge"] = "safety-resolution"
-        steps.append(skipped(["photo", "retriever", "ai", "output"],
-                             "Photo prep, retriever, answer and output check are not needed."))
-        steps.append(trace_step("resolution", "alert", sub="Escalated", inn="Result from the safety gate",
-                                out="ESCALATED_EMERGENCY - Rescue 1122 warning shown",
-                                log="Emergency warning shown with Rescue 1122."))
-        finish(prompt, steps, "danger", urgent, {"role": "assistant", "kind": "alert", "content": urgent})
-        return
-    steps.append(trace_step("safety", "done", ms=ms, inn="Message text",
-                            out="No red flags found. Decision: continue.",
-                            log="No red flags found. Message passed on."))
-    steps[-1]["edge"] = "safety-photo"
-
-    # 1a) small talk: greetings / thanks / goodbye get a friendly reply, no search
-    intent = classify_intent(prompt) if not photo else "other"
-    if intent != "other":
-        steps[-1]["log"] = f"No red flags. Message is small talk ({intent}), so no search is needed."
-        steps[-1]["edge"] = "safety-resolution"
-        steps.append(skipped(["photo", "retriever", "ai", "output"], "Not needed for small talk."))
-        steps.append(trace_step("resolution", "done", sub="Small talk", inn="Result from the intent check",
-                                out=f"SMALL_TALK_{intent.upper()}", log="Friendly reply shown."))
-        finish(prompt, steps, "success", "Resolution: small talk, no medical search.",
-               {"role": "assistant", "kind": "answer", "content": t[intent], "sources": []})
-        return
-
-    # 1b) too vague to search (for example "I need help"): ask for details, do not print knowledge-base matches
-    if is_too_vague(prompt) and not photo:
-        steps[-1]["edge"] = "safety-resolution"
-        steps.append(skipped(["photo", "retriever", "ai", "output"], "The message is too vague to search."))
-        steps.append(trace_step("resolution", "warn", sub="Need details", inn="Message text",
-                                out="NEEDS_DETAILS - asked the user for more information",
-                                log="Message too vague: asked for more details. Knowledge base not searched."))
-        finish(prompt, steps, "warning", t["need_details"],
-               {"role": "assistant", "kind": "info", "content": t["need_details"]})
-        return
-
-    # 2) photo analysis: our own model DermaVC-Net reads the photo that was cleaned earlier
-    vision, vision_error = None, ""
-    if photo:
-        t0 = time.perf_counter()
-        vmodel, vision_error = load_vision()
-        if vmodel is not None:
-            try:
-                vision = vmodel.predict(photo)
-            except skin_model.SkinModelError as e:
-                vision_error = str(e)
-        if vision:
-            top = vision["top"][0]
-            verdict = "confident" if vision["confident"] else f"unclear (top below {round(vision['min_confidence'] * 100)}%)"
-            out = (f"Top match: {top['code']} {round(top['probability'] * 100)}%, {verdict}. "
-                   f"Melanoma probability {round(vision['mel_probability'] * 100)}%"
-                   f"{' (warning shown)' if vision['melanoma_flag'] else ''}.")
-            steps.append(trace_step("photo", "done" if vision["confident"] else "warn", ms=ms_since(t0),
-                                    inn=f"Photo, {len(photo)} bytes after cleanup", out=out,
-                                    log=f"{vision['model']}: {out}"))
-        else:
-            steps.append(trace_step("photo", "warn", sub="unavailable", ms=ms_since(t0),
-                                    inn=f"Photo, {len(photo)} bytes after cleanup",
-                                    out="Photo model not available. Text only.",
-                                    log=f"Photo model not used: {vision_error[:200]}"))
-    else:
-        steps.append(trace_step("photo", "skip", sub="no photo", inn="No photo attached",
-                                out="Step skipped.", log="No photo attached, so this step is skipped."))
-    steps[-1]["edge"] = "photo-retriever"
-
-    # 3) symptom classification (DermaVC-Text) & knowledge base search
-    t0 = time.perf_counter()
-    text_pred = None
-    tmodel, terror = load_text_classifier()
-    if tmodel is not None:
-        try:
-            text_pred = tmodel.predict(prompt)
-        except Exception:
-            text_pred = None
-
-    sources, matches = [], None
-    if text_pred and text_pred["is_clinical"]:
-        from pathlib import Path
-        kb_file = Path("data/dermatology_kb.txt")
-        if kb_file.exists():
-            blocks = [b.strip() for b in kb_file.read_text(encoding="utf-8").split("\n\n") if b.strip()]
-            kb_map = {b.split(":", 1)[0].strip().lower(): b for b in blocks if ":" in b}
-            for item in text_pred["top"]:
-                kt = item.get("kb_title")
-                if kt and kt.lower() in kb_map:
-                    full_text = kb_map[kt.lower()]
-                    sources.append({"title": full_text.split(":", 1)[0].strip(), "text": full_text})
-            matches = [[s["title"], item["probability"]] for s, item in zip(sources, text_pred["top"])]
-
-    # Fallback to vector search if text model produced no clinical matches
-    if not sources and backend["retrieve"] is not None:
-        try:
-            scored = backend["retrieve_scored"](prompt)
-            sources = to_sources([doc for doc, _ in scored])
-            matches = [[s["title"], score] for s, (_, score) in zip(sources, scored)]
-            if not scored or max(score for _, score in scored) < MIN_MATCH_SCORE:
-                sources = []          # nothing relevant: ask the user to describe the problem instead
-        except Exception:
-            sources, matches = [], None
-    elif not sources and backend["retrieve"] is None:
-        steps.append(trace_step("retriever", "warn", sub="offline", inn=f"Search text: {prompt[:50]}",
-                                out="Knowledge base unavailable.", log="Knowledge base not available."))
-        steps.append(skipped(["ai", "output"], "Answer and output check need the knowledge base."))
-        steps.append(trace_step("resolution", "warn", sub="Unavailable", inn="Results from all agents",
-                                out="KB_UNAVAILABLE", log="No answer given: knowledge base offline."))
-        finish(prompt, steps, "warning", t["kb_offline"], {"role": "assistant", "kind": "error", "content": t["kb_offline"]})
-        return
-
-    ms = ms_since(t0)
-    best = ", ".join(s["title"] for s in sources[:3]) if sources else "none"
-    model_tag = f"DermaVC-Text ({text_pred['top_name']})" if (text_pred and text_pred["is_clinical"]) else "Vector search"
-    step_kwargs = {"matches": matches} if (matches and sources) else {
-        "out": f"No relevant match (best score below {MIN_MATCH_SCORE}). Asking the user to describe the problem."}
-    steps.append(trace_step("retriever", "done" if sources else "warn", ms=ms, inn=f"Search text: {prompt[:60]}",
-                            log=f"{len(sources)} matches found via {model_tag}. Best: {best}.", **step_kwargs))
-    steps[-1]["edge"] = "retriever-ai"
-
-    # a mole-type photo result adds the ABCDE mole advice from the knowledge base
-    if vision and vision["mole_advice"] and backend["retrieve"] is not None:
-        try:
-            extra = [c for c in backend["retrieve"]("Melanoma warning signs ABCDE mole") if c.startswith("Melanoma")]
-            have = {s["title"] for s in sources}
-            sources += [s for s in to_sources(extra) if s["title"] not in have]
-        except Exception:
-            pass
-
-    # 4) answer built from the matches (no AI model)
-    t0 = time.perf_counter()
-    answer = build_answer(sources)
-    steps.append(trace_step("ai", "done", ms=ms_since(t0), inn=f"{len(sources)} matches",
-                            out=f"Answer built from {len(sources)} knowledge base matches.",
-                            log="Answer built from the knowledge base matches. No AI model is used."))
-    steps[-1]["edge"] = "ai-output"
-
-    # 5) output check: rules on the final text
-    t0 = time.perf_counter()
-    text, report = apply_output_check(answer)
-    oc_ms = ms_since(t0)
-    if report["action"] == "blocked":
-        out = (f"Medicine names: {len(report['medicine'])}. "
-               f"Diagnosis phrases: {len(report['diagnosis'])}. Answer blocked.")
-        log = "Answer blocked: contained medicine or diagnosis wording."
-        state, sub, tone = "warn", "Blocked", "warning"
-        end = "Resolution: the answer was held back by the output check; a doctor visit is advised."
-    else:
-        out = f"Medicine names: 0. Diagnosis phrases: 0. Doctor advice: {'present' if report['doctor'] else 'added'}."
-        log = "No medicine names or diagnosis wording found."
-        state, sub, tone = "done", "Answered", "success"
-        end = "Resolution: answered from the knowledge base, with a doctor visit advised."
-    steps.append(trace_step("output", state, ms=oc_ms, inn=f"Answer, {report['words']} words", out=out, log=log))
-    steps[-1]["edge"] = "output-resolution"
-    steps.append(trace_step("resolution", state, sub=sub, inn="Results from all agents",
-                            out=f"ANSWERED_FROM_KB - {sub.upper()}", log=log))
-    if vision and vision["melanoma_flag"]:
-        text = t["vision_mel"].format(p=round(vision["mel_probability"] * 100)) + "\n\n" + text
-    msg = {
-        "role": "assistant", "kind": "answer", "content": text, "sources": sources,
-        "photo_note": bool(photo) and not vision, "vision": vision
-    }
-    if text_pred and text_pred["is_clinical"]:
-        msg["text_pred"] = text_pred
-    finish(prompt, steps, tone, end, msg)
+    res = run_pipeline(
+        prompt,
+        photo=photo,
+        lang=lang,
+        text_model_obj=tmodel,
+        vision_model_obj=vmodel,
+        vision_unavailable_reason=vision_error,
+        retrieve_fn=backend["retrieve"],
+        retrieve_scored_fn=backend["retrieve_scored"],
+        min_match_score=MIN_MATCH_SCORE,
+    )
+    st.session_state.last_trace = res["trace"]
+    st.session_state.messages.append(res["message"])
+    render_message(res["message"])
 
 
 # ----------------------------------------------------------------------------

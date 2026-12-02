@@ -1,0 +1,41 @@
+id,language,query,expected_label,expected_kb_title
+q01,en,I have dry itchy red patches inside my elbows and behind my knees,eczema,Eczema (atopic dermatitis)
+q02,en,Thick red skin patches with silvery white scales on my scalp and knees,psoriasis,Psoriasis
+q03,en,My face has painful pimples blackheads and oily skin,acne,Acne
+q04,en,There is a round red scaly ring rash on my arm with clear skin in the middle,ringworm,Ringworm (tinea)
+q05,en,My wrist got a red itchy rash after wearing a cheap metal watch,contact_dermatitis,Contact dermatitis
+q06,en,Sudden raised itchy welts appeared on my skin and keep moving around,hives,Hives (urticaria)
+q07,en,Severe itching between my fingers that gets much worse at night with tiny bumps,scabies,Scabies
+q08,en,My leg skin is red hot swollen and very painful to touch and spreading,cellulitis,Cellulitis (skin infection)
+q09,en,A mole on my back has uneven borders dark brown and black colours and is growing,melanoma_warning_signs,Melanoma warning signs (ABCDE)
+q10,en,White oily flakes keep falling from my itchy scalp onto my shoulders,dandruff,Dandruff (seborrheic dermatitis of the scalp)
+q11,en,Peeling white soggy itchy skin between my toes after wearing damp shoes,fungal_infection,Fungal skin infection (athlete's foot, groin and body fungus)
+q12,en,Small rough hard bumps on my fingers with tiny black dots inside,warts,Warts
+q13,en,Red sores around my child's mouth that burst and left honey yellow crusts,impetigo,Impetigo
+q14,en,Smooth milky white patches appeared on my hands and around my lips,vitiligo,Vitiligo
+q15,en,Tiny prickly red bumps on my neck and back after sweating in hot humid weather,heat_rash,Heat rash (prickly heat)
+q16,en,My shoulders turned bright red hot and painful after staying in the sun too long,sunburn,Sunburn
+q17,en,Grouped itchy red swollen bumps on my ankles after sleeping outdoors,insect_bites,Insect bites
+q18,en,Rough tight flaky skin on my shins and arms that cracks in winter,dry_skin,Dry skin (xerosis)
+q19,en,Small red pimples around hair roots on my legs after shaving,folliculitis,Folliculitis
+q20,en,A big painful pus-filled red lump growing under the skin on my armpit,boils,Boils
+q21,roman,meri kohni ke andar aur ghutnon ke peeche bohat khujli aur khushk laal dhabbe hain,eczema,Eczema (atopic dermatitis)
+q22,roman,sar aur ghutnon par motay laal nishan hain jin par chandi jaisi chhilke hain,psoriasis,Psoriasis
+q23,roman,mere chehre par keel muhase aur dard wale dane nikal aaye hain,acne,Acne
+q24,roman,bazu par gol daire jaisa laal khujli wala nishan hai jo beech se saaf hai,ringworm,Ringworm (tinea)
+q25,roman,naya sabun lagane ke baad hathon par laal khujli aur jalan wala rash ho gaya,contact_dermatitis,Contact dermatitis
+q26,roman,jism par achanak ubhre hue laal phapole nikal aaye hain jin mein shadeed khujli hai,hives,Hives (urticaria)
+q27,roman,ungliyon ke darmiyan raat ko bohat zyada khujli hoti hai aur chote dane hain,scabies,Scabies
+q28,roman,paon ki jild laal garam aur sooj gayi hai aur bohat dard ho raha hai,cellulitis,Cellulitis (skin infection)
+q29,roman,kamar par ek til hai jis ka rang badal raha hai aur kinare tedhe hain,melanoma_warning_signs,Melanoma warning signs (ABCDE)
+q30,roman,sar ki jild mein bohat khushki aur safaid chhilke gir rahe hain,dandruff,Dandruff (seborrheic dermatitis of the scalp)
+q31,ur,میری کہنیوں کے اندر خشک سرخ اور خارش والے دھبے ہیں,eczema,Eczema (atopic dermatitis)
+q32,ur,چہرے پر کیل مہاسے بلیک ہیڈز اور پیپ والے دانے ہیں,acne,Acne
+q33,ur,جلد پر گول دائرے جیسا سرخ نشان ہے جس میں شدید خارش ہے,ringworm,Ringworm (tinea)
+q34,ur,جسم پر اچانک سرخ ابھرے ہوئے خارش والے نشان یعنی چھپاکی نکل آئی ہے,hives,Hives (urticaria)
+q35,ur,ہاتھوں کی انگلیوں کے درمیان رات کے وقت شدید خارش اور چھوٹے دانے ہیں,scabies,Scabies
+q36,ur,دھوپ میں رہنے کے بعد کندھوں کی جلد سرخ گرم اور دردناک ہو گئی ہے,sunburn,Sunburn
+q37,ur,گرمی اور پسینے کی وجہ سے گردن اور پیٹھ پر باریک چبھنے والے گرمی دانے نکل آئے ہیں,heat_rash,Heat rash (prickly heat)
+q38,ur,ہاتھوں اور چہرے پر دودھیا سفید بے درد داغ بن رہے ہیں,vitiligo,Vitiligo
+q39,ur,بغل یا گردن میں جلد کے نیچے ایک بڑا دردناک پھوڑا بن گیا ہے جس میں پیپ ہے,boils,Boils
+q40,ur,ہونٹ کے کنارے پر جلن کے بعد چھوٹے دردناک چھالے نکل آئے ہیں,cold_sores,Cold sores

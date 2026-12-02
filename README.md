@@ -9,35 +9,37 @@ It gives general information about skin concerns and always sends serious cases 
 
 ---
 
-## Status (10 November 2026)
+## Status (2 December 2026)
 
-| Built and working | In progress | Planned |
-|---|---|---|
-| Streamlit app (English/Urdu, RTL) | LLM explainer (Gemini, with fallback to knowledge-base text): written and unit-tested, not merged yet | **DermaVC-Text**: our own text model (28 labels, 3 languages), being built by the team |
-| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules | Ollama (local, offline) as a second LLM provider | Follow-up questions and an LLM safety judge |
-| Greeting and small-talk handler, input guard for vague messages | Pipeline refactor into one function (needed for tests and deployment) | Bigger, sourced knowledge base (25 to 30 conditions) |
-| Knowledge-base search with a relevance cutoff (ChromaDB + multilingual embeddings) | | 40-query test set, retrieval and safety evaluation |
-| **DermaVC-Net** photo analysis: top-3 possible matches, calibrated confidence, melanoma warning, Grad-CAM heatmap | | Phone-photo test and skin-tone fairness test |
-| Output check (blocks medicine names, doses, definite diagnosis) | | Model hosting on Hugging Face Hub and deployment |
-| Workflow tab (shows every step of each answer) | | |
-| Photo upload preparation (resize, metadata removed, never stored) | | |
-| PDF health report (Urdu and English) | | |
-| Input length and rate limits | | |
+| Built and working | Planned (later / optional) |
+|---|---|
+| Streamlit multipage app (English/Urdu, RTL, mobile-friendly sidebar) | Phone-photo test and skin-tone fairness test |
+| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`39/39` red flags, `0/58` false alarms) | Hugging Face Hub hosting for `.pt` checkpoint & Space deployment |
+| Greeting, small-talk, vague-input guard, and off-topic routing | Extra common-conditions image dataset for DermaVC-Net v1.1 |
+| **DermaVC-Text**: our own 28-class multilingual text classifier (24 clinical + 4 non-clinical, EN/Urdu/Roman Urdu) | |
+| **DermaVC-Net** photo analysis: top-3 possible matches, calibrated confidence, melanoma warning, Grad-CAM heatmap | |
+| Sourced 24-condition knowledge base (`data/dermatology_kb.txt` + `data/kb_sources.csv`) + ChromaDB fallback | |
+| Clarifying follow-up questions (`src/followup.py`) in English and Urdu | |
+| Output check (blocks medicine names, doses, definite diagnosis; `30/30` unsafe blocked, `0/18` false blocks) | |
+| Clean pure-Python pipeline (`src/pipeline.py`) + 40-query end-to-end eval (`scripts/run_eval.py`) | |
+| Workflow tab (live animated agent trace), photo cleanup (never stored), PDF health report (Urdu & English) | |
+| Input length and rate limits, feedback form, CI with `pytest` and `gitleaks` | |
 
-An earlier prototype with an LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`.
+An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
 ## How it works
 
 ```text
 message -> emergency gate -> small-talk / vague check -> photo analysis (DermaVC-Net)
-        -> knowledge-base search -> answer -> output check -> answer + sources + photo card -> PDF
+        -> symptom classifier (DermaVC-Text) -> sourced KB / ChromaDB fallback
+        -> grounded answer + follow-up questions -> output check -> answer + sources + photo card -> PDF
 ```
 
 1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows the Rescue 1122 warning.
 2. **Small-talk and vague check:** a greeting gets a friendly reply. A message that is too vague gets a request for details.
 3. **Photo analysis:** our own EfficientNet-B0 model (DermaVC-Net) returns the top 3 possible matches with calibrated confidence. Below 50% confidence it says "unclear, please see a doctor". A melanoma probability of 25% or more triggers a warning. A Grad-CAM heatmap shows where the model looked. The photo is never written to disk.
-4. **Knowledge-base search:** multilingual sentence embeddings + ChromaDB, so an Urdu message finds English text. If nothing is relevant enough, the app asks the user to describe the problem.
-5. **Answer:** built from the closest knowledge-base entries. A mole-type photo result adds the ABCDE mole advice.
+4. **Symptom classification & knowledge base:** `DermaVC-Text` classifies English, Urdu, and Roman Urdu descriptions across 28 labels (24 clinical conditions + 4 non-clinical intents) and maps clinical predictions directly to sourced NHS/DermNet knowledge-base entries (`data/kb_sources.csv`), with ChromaDB multilingual vector search as fallback.
+5. **Answer & follow-up questions:** built strictly from the matched knowledge-base entries alongside clarifying follow-up questions (`src/followup.py`). A mole-type photo result adds the ABCDE mole advice.
 6. **Output check:** fixed rules block medicine names, doses and definite-diagnosis wording and add a doctor reminder.
 
 ## Our own models
@@ -45,11 +47,11 @@ message -> emergency gate -> small-talk / vague check -> photo analysis (DermaVC
 | Model | Job | Status |
 |---|---|---|
 | **DermaVC-Net** | Skin photo to 7 lesion classes | Trained and integrated. Test accuracy 0.821 ± 0.009, macro F1 0.742 ± 0.014, AUC 0.968 (3 seeds). See `docs/MODEL_CARD.md` |
-| **DermaVC-Text** | Symptom text (English, Urdu, Roman Urdu) to a condition, with confidence | In progress (team) |
+| **DermaVC-Text** | Symptom text (English, Urdu, Roman Urdu) to 28 classes | Trained and integrated. Locked test accuracy 0.995 (Model A TF-IDF) / 0.902 (Model C MiniLM); 40-query eval Top-1 0.975, Top-3 1.000. |
 
 ## Tech stack (free)
 
-Streamlit, ChromaDB, sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`), PyTorch + torchvision (own model), Pillow, fpdf2, pytest, GitHub Actions. Planned: Gemini and Ollama for the LLM explainer.
+Streamlit, PyTorch + torchvision (`DermaVC-Net`), scikit-learn + Transformers (`DermaVC-Text`), ChromaDB, sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`), Pillow, fpdf2, pytest, GitHub Actions.
 
 ## Setup
 
@@ -86,10 +88,14 @@ src/safety_check.py         emergency gate (rules and patterns)
 src/intent.py               greeting / small-talk check
 src/input_guard.py          too-vague message check
 src/output_check.py         output check (rules)
+src/pipeline.py             single pure-Python end-to-end pipeline
+src/kb.py                   knowledge-base loader, source citations, answer builder
+src/followup.py             bilingual clarifying follow-up questions
 src/embed_store.py          builds the ChromaDB knowledge base
 src/retriever.py            knowledge-base search
 src/vision_agent.py         photo preparation
 src/skin_model.py           DermaVC-Net: load, predict, calibration, Grad-CAM
+src/text_model.py           DermaVC-Text: load, predict (28 classes, 3 languages)
 src/report_gen.py           PDF report
 src/trace.py, workflow_ui.py   Workflow tab
 src/limits.py               input length and rate limits

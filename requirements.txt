@@ -4,6 +4,8 @@ torchvision
 streamlit
 chromadb
 sentence-transformers
+scikit-learn
+joblib
 fpdf2
 uharfbuzz
 pillow

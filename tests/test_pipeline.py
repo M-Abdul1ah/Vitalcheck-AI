@@ -1,0 +1,107 @@
+from src.pipeline import run_pipeline
+
+
+class _FakeTextModel:
+    def __init__(self, pred):
+        self._pred = pred
+
+    def predict(self, text):
+        return self._pred
+
+
+class _FakeVisionModel:
+    def __init__(self, result):
+        self._result = result
+
+    def predict(self, photo):
+        return self._result
+
+
+def test_pipeline_emergency_stops_early():
+    res = run_pipeline("I have chest pain and cannot breathe")
+    assert res["status"] == "emergency"
+    assert res["message"]["kind"] == "alert"
+    assert "1122" in res["message"]["content"]
+    assert res["trace"]["tone"] == "danger"
+
+
+def test_pipeline_small_talk_and_vague():
+    g = run_pipeline("Assalam o alaikum")
+    assert g["status"] == "small_talk_greeting"
+    assert g["message"]["sources"] == []
+
+    v = run_pipeline("I need help")
+    assert v["status"] == "too_vague"
+    assert v["message"]["kind"] == "info"
+    assert len(v["message"]["followups"]) >= 1
+
+
+def test_pipeline_off_topic_routed_without_kb_hallucination():
+    tm = _FakeTextModel({
+        "top": [{"label": "off_topic", "name": "Off-Topic Query", "name_ur": "غیر متعلقہ سوال", "probability": 0.92, "kb_title": None}],
+        "top_label": "off_topic",
+        "top_name": "Off-Topic Query",
+        "probability": 0.92,
+        "confident": True,
+        "is_clinical": False,
+        "kb_title": None,
+    })
+    res = run_pipeline("Write a python script to sort a list", text_model_obj=tm)
+    assert res["status"] == "off_topic"
+    assert res["message"]["sources"] == []
+    assert "skin" in res["message"]["content"].lower()
+
+
+def test_pipeline_clinical_text_model_with_sources_and_followups():
+    tm = _FakeTextModel({
+        "top": [
+            {"label": "eczema", "name": "Eczema (Atopic Dermatitis)", "name_ur": "ایگزیما", "probability": 0.88, "kb_title": "Eczema (atopic dermatitis)"},
+            {"label": "psoriasis", "name": "Psoriasis", "name_ur": "سورائسس", "probability": 0.08, "kb_title": "Psoriasis"},
+        ],
+        "top_label": "eczema",
+        "top_name": "Eczema (Atopic Dermatitis)",
+        "probability": 0.88,
+        "confident": True,
+        "is_clinical": True,
+        "kb_title": "Eczema (atopic dermatitis)",
+    })
+    res = run_pipeline("Itchy red patches on my elbows", text_model_obj=tm)
+    assert res["status"] == "answered"
+    msg = res["message"]
+    assert msg["sources"][0]["title"] == "Eczema (atopic dermatitis)"
+    assert msg["sources"][0]["source_url"].startswith("https://")
+    assert len(msg["followups"]) >= 1
+    assert res["report"]["action"] in ("passed", "disclaimer_added")
+
+
+def test_pipeline_vision_melanoma_warning_and_abcde_kb():
+    vm = _FakeVisionModel({
+        "top": [{"code": "mel", "label_en": "Melanoma", "label_ur": "میلانوما", "probability": 0.62}],
+        "confident": True,
+        "min_confidence": 0.5,
+        "mel_probability": 0.62,
+        "melanoma_flag": True,
+        "mole_advice": True,
+        "model": "DermaVC-Net v1.0",
+    })
+    res = run_pipeline(
+        "A dark mole on my back",
+        photo=b"fake-jpeg",
+        vision_model_obj=vm,
+        retrieve_scored_fn=lambda q: [("Melanoma warning signs (ABCDE): ...", 0.8)],
+    )
+    assert res["status"] == "answered"
+    assert "melanoma" in res["message"]["content"].lower()
+    assert any("Melanoma" in s["title"] for s in res["message"]["sources"])
+    assert any("ABCDE" in q for q in res["message"]["followups"])
+
+
+def test_pipeline_vector_fallback_cutoff():
+    res = run_pipeline(
+        "Something unusual on my skin",
+        retrieve_scored_fn=lambda q: [("Eczema (atopic dermatitis): ...", 0.12)],
+        min_match_score=0.30,
+    )
+    assert res["status"] == "no_match"
+    assert res["message"]["sources"] == []
+    assert len(res["message"]["followups"]) >= 1

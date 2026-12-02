@@ -226,11 +226,19 @@ def build_report(messages: list, lang: str = "en") -> bytes:
             pdf.ln(1)
             pdf.text_block(L["text_title"], size=11, bold=True, color=BRAND, gap=1)
             pdf.text_block(L["text_matches"], size=9, bold=True, color=INK, gap=1)
-            lbl_key = "display_ur" if lang == "ur" else "display_en"
+            lbl_key = "name_ur" if lang == "ur" else "name"
+            alt_key = "display_ur" if lang == "ur" else "display_en"
             for item in tp.get("top", []):
-                pct = round(item.get("prob", 0) * 100)
+                raw_prob = item.get("probability", item.get("prob", 0))
+                pct = round(raw_prob * 100)
                 pct_str = str(pct).translate(URDU_DIGITS) if lang == "ur" else str(pct)
-                label = item.get(lbl_key) or item.get("display_en") or item.get("label", "")
+                label = (
+                    item.get(lbl_key)
+                    or item.get(alt_key)
+                    or item.get("name")
+                    or item.get("display_en")
+                    or item.get("label", "")
+                )
                 pdf.text_block(f"\u2022 {label}: {pct_str}%", size=9, gap=1)
 
     return bytes(pdf.output())
