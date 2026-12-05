@@ -27,6 +27,17 @@ It gives general information about skin concerns and always sends serious cases 
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
+## Public demo (Hugging Face Space)
+
+A ready-to-upload copy of the app is in `deploy/space/` (pinned dependencies, bundled KB, text model and vision checkpoint). To publish or refresh it:
+
+```powershell
+$env:HF_TOKEN = "<your Hugging Face write token>"
+venv\Scripts\python.exe scripts/upload_space.py mabdullah218/vitalcheck-ai
+```
+
+The token is read from the environment and is never written to the repo. The URL is `https://huggingface.co/spaces/mabdullah218/vitalcheck-ai`.
+
 ## How it works
 
 ```text
