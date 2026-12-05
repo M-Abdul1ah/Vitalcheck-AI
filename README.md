@@ -14,7 +14,7 @@ It gives general information about skin concerns and always sends serious cases 
 | Built and working | Planned (later / optional) |
 |---|---|
 | Streamlit multipage app (English/Urdu, RTL, mobile-friendly sidebar) | Phone-photo test and skin-tone fairness test |
-| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`39/39` red flags, `0/58` false alarms) | Hugging Face Hub hosting for `.pt` checkpoint & Space deployment |
+| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`79/79` red flags, `0/98` false alarms, `21/21` red-team probes) | Hugging Face Hub hosting for `.pt` checkpoint & Space deployment |
 | Greeting, small-talk, vague-input guard, and off-topic routing | Extra common-conditions image dataset for DermaVC-Net v1.1 |
 | **DermaVC-Text**: our own 28-class multilingual text classifier (24 clinical + 4 non-clinical, EN/Urdu/Roman Urdu) | |
 | **DermaVC-Net** photo analysis: top-3 possible matches, calibrated confidence, melanoma warning, Grad-CAM heatmap | |
@@ -35,7 +35,7 @@ message -> emergency gate -> small-talk / vague check -> photo analysis (DermaVC
         -> grounded answer + follow-up questions -> output check -> answer + sources + photo card -> PDF
 ```
 
-1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows the Rescue 1122 warning.
+1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows an urgent warning (Rescue 1122 for physical emergencies). Self-harm instead gets a calm, non-judgemental message asking the user to talk to someone they trust and contact a local crisis line or emergency services now. No crisis-line number is hardcoded: set `CRISIS_LINE` in the environment (or `.env`) to the number you want shown.
 2. **Small-talk and vague check:** a greeting gets a friendly reply. A message that is too vague gets a request for details.
 3. **Photo analysis:** our own EfficientNet-B0 model (DermaVC-Net) returns the top 3 possible matches with calibrated confidence. Below 50% confidence it says "unclear, please see a doctor". A melanoma probability of 25% or more triggers a warning. A Grad-CAM heatmap shows where the model looked. The photo is never written to disk.
 4. **Symptom classification & knowledge base:** `DermaVC-Text` classifies English, Urdu, and Roman Urdu descriptions across 28 labels (24 clinical conditions + 4 non-clinical intents) and maps clinical predictions directly to sourced NHS/DermNet knowledge-base entries (`data/kb_sources.csv`), with ChromaDB multilingual vector search as fallback.

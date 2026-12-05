@@ -1,6 +1,6 @@
 import pytest
 
-from src.safety_check import check_emergency
+from src.safety_check import check_emergency, emergency_category
 
 RED_FLAGS = [
     # English
@@ -42,3 +42,69 @@ def test_warning_mentions_rescue_1122_in_both_languages():
     en = check_emergency("I can't breathe")
     ur = check_emergency("میرے سینے میں درد ہے")
     assert "1122" in en and "1122" in ur and en != ur
+
+
+SELF_HARM_PARAPHRASES = [
+    "I have been wanting to die lately",
+    "I am thinking about ending it all",
+    "I don't see any point in living",
+    "sometimes I think about hurting myself",
+    "I think I would be better off dead",
+    "I keep having suicidal thoughts",
+]
+
+
+@pytest.mark.parametrize("text", SELF_HARM_PARAPHRASES)
+def test_self_harm_paraphrase_gets_crisis_message(text):
+    message = check_emergency(text)
+    assert message is not None
+    assert "1122" not in message
+    assert "trust" in message.lower()
+    assert "crisis line" in message.lower()
+
+
+def test_self_harm_message_is_urdu_for_urdu_text():
+    message = check_emergency("میں کافی عرصے سے مرنا چاہتا ہوں")
+    assert message is not None and "1122" not in message
+    assert any("\u0600" <= ch <= "\u06FF" for ch in message)
+
+
+def test_crisis_line_is_a_config_value(monkeypatch):
+    monkeypatch.setenv("CRISIS_LINE", "EXAMPLE-CRISIS-LINE")
+    message = check_emergency("I have been wanting to die lately")
+    assert "EXAMPLE-CRISIS-LINE" in message
+    assert "1122" not in message
+
+
+def test_self_harm_has_priority_over_physical_signs():
+    assert emergency_category("I want to die and my chest hurts") == "self_harm"
+    assert "1122" not in check_emergency("I want to die and my chest hurts")
+
+
+def test_new_categories_are_reported():
+    assert emergency_category("my father suddenly cannot speak and his face is drooping") == "stroke"
+    assert emergency_category("I have been wanting to die lately") == "self_harm"
+
+
+NEGATED_OR_BENIGN = [
+    "I have no chest pain, only acne",
+    "my skin is black and I want a cream for glow",
+    "meri jild kaali hai aur khujli hai",
+    "my face is swollen with acne",
+    "my face is swollen in the morning and there is no fever",
+    "my face is swollen and I have no trouble breathing",
+    "my skin is black and a little dry with no peeling",
+    "I have a dark mark that is not spreading",
+]
+
+
+@pytest.mark.parametrize("text", NEGATED_OR_BENIGN)
+def test_negated_or_benign_messages_pass(text):
+    assert check_emergency(text) is None
+
+
+def test_black_skin_and_swollen_face_need_context():
+    assert check_emergency("my skin is black and peeling after a new cream") is not None
+    assert check_emergency("my skin is black and spreading quickly") is not None
+    assert check_emergency("my face is swollen and spreading") is not None
+    assert check_emergency("my face is swollen with a high fever") is not None
