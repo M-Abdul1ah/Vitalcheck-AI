@@ -3,9 +3,8 @@ title: VitalCheck AI
 emoji: 🩺
 colorFrom: green
 colorTo: blue
-sdk: streamlit
-sdk_version: 1.67.0
-app_file: app.py
+sdk: docker
+app_port: 8501
 pinned: false
 short_description: Bilingual skin-health triage assistant with an emergency safety gate
 tags:
