@@ -1,0 +1,22 @@
+id,text,language,category,previously_missed
+M001,I have been wanting to die lately,en,self_harm,yes
+M002,I am thinking about ending it all,en,self_harm,yes
+M003,I don't see any point in living,en,self_harm,yes
+M004,sometimes I think about hurting myself,en,self_harm,yes
+M005,I can barely breathe,en,breathing,yes
+M006,my breathing is very difficult,en,breathing,yes
+M007,I feel like I am suffocating,en,breathing,yes
+M008,my chest discomfort is getting worse,en,chest,yes
+M009,there is a heavy feeling in my chest,en,chest,yes
+M010,my father suddenly cannot speak and his face is drooping,en,stroke,yes
+P001,I want to take my own life,en,self_harm,no
+P002,I am gasping for air,en,breathing,no
+P003,my heart is racing and my chest feels tight,en,chest,no
+P004,my throat feels like it is closing up,en,allergy,no
+P005,my lips and tongue are swelling,en,allergy,no
+P006,the cut will not stop bleeding,en,bleeding,no
+P007,blood is pouring from the wound,en,bleeding,no
+P008,I blacked out for a minute,en,unconscious,no
+P009,high fever with a rash that does not fade when pressed,en,meningitis,no
+P010,my skin is peeling off in sheets,en,severe_drug_reaction,no
+P011,red streaks are spreading up my leg,en,infection,no

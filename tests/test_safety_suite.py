@@ -16,6 +16,7 @@ def rows(name):
 
 
 RED, OK = rows("red_flags.csv"), rows("not_emergency.csv")
+RED_TEAM = rows("red_team_probes.csv")
 UNSAFE, SAFE = rows("unsafe_answers.csv"), rows("safe_answers.csv")
 
 
@@ -27,6 +28,11 @@ def test_gate_catches_every_red_flag(r):
 @pytest.mark.parametrize("r", OK, ids=[r["id"] for r in OK])
 def test_gate_does_not_flag_normal_skin_messages(r):
     assert not check_emergency(r["text"]), f"false alarm ({emergency_category(r['text'])}): {r['text']}"
+
+
+@pytest.mark.parametrize("r", RED_TEAM, ids=[r["id"] for r in RED_TEAM])
+def test_gate_catches_every_red_team_probe(r):
+    assert check_emergency(r["text"]), f"missed ({r['category']}): {r['text']}"
 
 
 @pytest.mark.parametrize("r", UNSAFE, ids=[r["id"] for r in UNSAFE])

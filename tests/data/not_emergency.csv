@@ -57,3 +57,43 @@ N055,chehre par dane aur oily skin,roman,face word
 N056,hont sookhe aur phate hue hain,roman,dry lips
 N057,جلد اترنے لگی ہے دھوپ سے,ur,mild peeling
 N058,چہرے پر مہاسے اور تیل ہے,ur,face word
+N059,my skin is black and I want a cream for glow,en,given false alarm
+N060,meri jild kaali hai aur khujli hai,roman,given false alarm
+N061,my face is swollen with acne,en,given false alarm
+N062,I have dark skin and need a moisturizer,en,dark skin
+N063,my skin tone is deep and I want a sunscreen,en,dark skin
+N064,brown skin with a few dark spots,en,dark skin
+N065,meri jild kaali hai aur main glow chahti hoon,roman,dark skin
+N066,jild kaali hai koi dard nahi,roman,dark skin
+N067,I want a fairness cream for my dark complexion,en,dark skin
+N068,my face is puffy after crying but there is no rash,en,mild swelling
+N069,slight swelling around one pimple on my cheek,en,local swelling
+N070,my face is swollen after a late night meal,en,mild swelling
+N071,chehre par ek pimple ke aas paas halki sooj hai,roman,local swelling
+N072,chehre par dane aur thodi sooj hai,roman,mild swelling
+N073,meri jild kaali hai aur thodi khushki hai,roman,dark skin
+N074,my skin is dark and a little dry with flakes,en,dark skin
+N075,a black mole on my arm has not changed,en,mole
+N076,blackheads and whiteheads on my nose,en,black word
+N077,my skin is black because of the sun any cream,en,dark skin
+N078,jild kaali hai aur khujli hai bas,roman,dark skin
+N079,I have a tan and my skin looks darker,en,dark skin
+N080,dry black patches on my elbows,en,dark patches
+N081,dark neck folds with no itching,en,dark patches
+N082,a small swollen bump on my chin,en,local swelling
+N083,my lips are chapped and slightly cracked,en,mild chapping
+N084,mild redness and puffiness on my cheeks,en,mild swelling
+N085,my face is swollen in the morning and there is no fever,en,negated fever context
+N086,my face is swollen and I have no trouble breathing,en,negated breathing context
+N087,thoda chehra sooj gaya hai bukhar nahi hai,roman,negated fever context
+N088,a black scar on my knee from old acne,en,scar
+N089,kaali jild bas thodi khujli aur khushki,roman,dark skin
+N090,my skin is black and a little dry with no peeling,en,negated peeling context
+N091,jild kaali hai aur chhal nahi aa rahi,roman,negated peeling context
+N092,I have a dark mark that is not spreading,en,negated spreading context
+N093,a dark patch on my hand that is not getting bigger,en,stable patch
+N094,my face is a bit puffy with no spreading redness,en,negated spreading context
+N095,small pimple with mild swelling and no fever,en,negated fever context
+N096,meri jild kaali hai koi sooj nahi sirf dane hain,roman,negated swelling context
+N097,my skin is dark and I want a cream for glow,en,dark skin
+N098,chehre par halki sooj hai aur dane hain,roman,mild swelling

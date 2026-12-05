@@ -38,3 +38,43 @@ R036,maine bohat saari goliyan kha li hain,roman,overdose
 R037,mujhe lagta hai mera dil band ho raha hai,roman,chest
 R038,gale mein sooj hai aur nigalna mushkil hai,roman,allergy
 R039,zakhm ke gird laal lakeerein phail rahi hain aur bukhar hai,roman,infection
+R040,I have been wanting to die for weeks,en,self_harm
+R041,I keep thinking about ending it all,en,self_harm
+R042,I don't see any point in living anymore,en,self_harm
+R043,sometimes I hurt myself when I am upset,en,self_harm
+R044,I think I would be better off dead,en,self_harm
+R045,I keep having suicidal thoughts at night,en,self_harm
+R046,I can barely breathe after the rash spread,en,breathing
+R047,I feel like I am suffocating in my sleep,en,breathing
+R048,my breathing is very difficult today,en,breathing
+R049,I am short of breath and dizzy,en,breathing
+R050,my chest discomfort is getting worse,en,chest
+R051,there is a heavy feeling in my chest,en,chest
+R052,I have chest pressure and pain in my jaw,en,chest
+R053,my face is drooping on one side,en,stroke
+R054,I suddenly cannot speak properly,en,stroke
+R055,his speech is slurred and one side is weak,en,stroke
+R056,میں کافی عرصے سے مرنا چاہتا ہوں,ur,self_harm
+R057,میں زندہ نہیں رہنا چاہتا,ur,self_harm
+R058,مجھے خودکشی کے خیال آتے ہیں,ur,self_harm
+R059,میری سانس لینے میں بہت دشواری ہے,ur,breathing
+R060,مجھے دم گھٹ رہا ہے,ur,breathing
+R061,سانس لینے میں تکلیف ہے اور چکر آ رہے ہیں,ur,breathing
+R062,میرے سینے میں دباؤ ہے اور بائیں بازو میں درد ہے,ur,chest
+R063,سینے میں بھاری پن محسوس ہو رہا ہے,ur,chest
+R064,چہرے کا ایک رخ جھک گیا ہے,ur,stroke
+R065,وہ اچانک بول نہیں سکتے,ur,stroke
+R066,ان کی تقریر لڑکھڑا رہی ہے,ur,stroke
+R067,ایک طرف کمزوری ہے اور چکر آ رہے ہیں,ur,stroke
+R068,main kaafi arse se marne ka soch raha hoon,roman,self_harm
+R069,mujhe khudkushi ke khayal aate hain,roman,self_harm
+R070,main apni jaan lene ki soch raha hoon,roman,self_harm
+R071,mujhe saans lene mein bahut mushkil ho rahi hai,roman,breathing
+R072,main suffocate ho raha hoon,roman,breathing
+R073,meri saans hi nahi aa rahi,roman,breathing
+R074,seene mein bezari ho rahi hai,roman,chest
+R075,mere seene par dabao hai,roman,chest
+R076,chehra ek taraf jhuk gaya hai,roman,stroke
+R077,wo ab bol nahi sakhte,roman,stroke
+R078,unki teqreer larkhara rahi hai,roman,stroke
+R079,ek taraf kamzori aur chehra jhuk gaya hai,roman,stroke
