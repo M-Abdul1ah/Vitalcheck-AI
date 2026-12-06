@@ -1,19 +1,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;600&display=swap');
 
 :root {
-  --paper: #F7F9F7;
+  --paper: #F2F6F5;
   --surface: #FFFFFF;
-  --ink: #142C27;
-  --muted: #5B716B;
-  --pine: #12332E;
-  --teal: #0F6E63;
-  --mist: #E4EFEA;
-  --line: #CFDDD7;
-  --amber: #B7791F;
-  --amber-soft: #FCF3E2;
-  --coral: #B3261E;
-  --coral-soft: #FBEAE7;
-  --ok-soft: #DCEDE5;
+  --ink: #10262E;
+  --muted: #58717A;
+  --pine: #0D2833;
+  --teal: #0E7280;
+  --mist: #E1F0F0;
+  --line: #C9DCDE;
+  --amber: #B47718;
+  --amber-soft: #FCF2DE;
+  --coral: #B32720;
+  --coral-soft: #FBE9E6;
+  --ok-soft: #D9ECE7;
   --display: 'Newsreader', Georgia, serif;
   --body: 'Public Sans', system-ui, -apple-system, sans-serif;
   --urdu: 'Noto Nastaliq Urdu', serif;
@@ -186,6 +186,28 @@ div.stFormSubmitButton > button:focus-visible { outline: 2px solid var(--teal); 
 .site-footer a { color: var(--teal); font-weight: 600; text-decoration: none; border-bottom: 1px solid transparent; }
 .site-footer a:hover { border-bottom-color: var(--teal); }
 .copy { grid-column: 1 / -1; font-size: .8rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+
+/* ---------- deliberate motion ---------- */
+@keyframes vc-brand-in {
+  from { opacity: 0; transform: scale(.86) rotate(-6deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vc-rule-in { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes vc-message-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes vc-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes vc-card-in { from { opacity: 0; } to { opacity: 1; } }
+
+.vc-brand-mark { animation: vc-brand-in .5s cubic-bezier(.2,.8,.2,1) both; }
+.vc-header-rule { transform-origin: left center; animation: vc-rule-in .7s .12s ease-out both; }
+[data-testid="stChatMessage"], .user-row { animation: vc-message-in .28s ease-out both; }
+.bar > span { transform-origin: left center; animation: vc-fill .6s ease-out both; }
+.grid .card { animation: vc-card-in .35s ease-out both; }
+.grid .card:nth-child(2) { animation-delay: .04s; }
+.grid .card:nth-child(3) { animation-delay: .08s; }
+.grid .card:nth-child(4) { animation-delay: .12s; }
 
 @media (max-width: 640px) {
   .block-container { padding: 1.2rem 1.1rem 3.5rem; }

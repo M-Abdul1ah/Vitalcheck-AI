@@ -13,7 +13,7 @@ def test_every_member_has_text_in_both_languages():
 
 
 def test_supervisor_name():
-    assert SUPERVISOR["name"] == "Mam Saba Ramzan"
+    assert SUPERVISOR["name"] == "Ms Saba Ramzan"
 
 
 def test_initials():

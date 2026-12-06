@@ -14,7 +14,7 @@ It gives general information about skin concerns and always sends serious cases 
 | Built and working | Planned (later / optional) |
 |---|---|
 | Streamlit multipage app (English/Urdu, RTL, mobile-friendly sidebar) | Phone-photo test and skin-tone fairness test |
-| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`79/79` red flags, `0/98` false alarms, `21/21` red-team probes) | Hugging Face Hub hosting for `.pt` checkpoint & Space deployment |
+| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`79/79` red flags, `0/98` false alarms, `21/21` red-team probes) | Phone-photo and skin-tone fairness tests; optional HF checkpoint hosting |
 | Greeting, small-talk, vague-input guard, and off-topic routing | Extra common-conditions image dataset for DermaVC-Net v1.1 |
 | **DermaVC-Text**: our own 28-class multilingual text classifier (24 clinical + 4 non-clinical, EN/Urdu/Roman Urdu) | |
 | **DermaVC-Net** photo analysis: top-3 possible matches, calibrated confidence, melanoma warning, Grad-CAM heatmap | |

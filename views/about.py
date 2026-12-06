@@ -33,7 +33,7 @@ TXT = {
         "status": [
             {"icon": "✅", "title": "Built", "body": "Chat in English and Urdu, emergency gate, DermaVC-Net, DermaVC-Text, sourced 24-condition KB, follow-up questions, pure-Python pipeline, workflow tab, PDF report."},
             {"icon": "🧪", "title": "Evaluated", "body": "100% safety gate & output check compliance, 40-query EN/Urdu/Roman evaluation, locked test benchmarks."},
-            {"icon": "🗺️", "title": "Next (optional)", "body": "Phone-photo and skin-tone fairness tests, Hugging Face Spaces deployment."},
+            {"icon": "🗺️", "title": "Next (optional)", "body": "Phone-photo and skin-tone fairness tests; public app already live on Streamlit Cloud."},
         ],
         "stack_t": "Tech stack (all free)",
     },
@@ -64,7 +64,7 @@ TXT = {
         "status": [
             {"icon": "✅", "title": "مکمل", "body": "اردو اور انگریزی چیٹ، ہنگامی گیٹ، DermaVC-Net، DermaVC-Text، ذرائع کے ساتھ 24 امراض کا علمی ذخیرہ، فالو اپ سوالات، صاف پائپ لائن، ورک فلو ٹیب، PDF رپورٹ۔"},
             {"icon": "🧪", "title": "جانچ مکمل", "body": "100% حفاظتی گیٹ اور آؤٹ پٹ جانچ، 40 سوالات (انگریزی/اردو/رومن) کا جائزہ، اور ماڈل بینچ مارکس۔"},
-            {"icon": "🗺️", "title": "آگے (اختیاری)", "body": "موبائل تصاویر اور رنگت کی منصفانہ جانچ، Hugging Face Spaces پر ڈیپلائے۔"},
+            {"icon": "🗺️", "title": "آگے (اختیاری)", "body": "موبائل تصاویر اور رنگت کی منصفانہ جانچ؛ عوامی ایپ Streamlit Cloud پر لائیو ہے۔"},
         ],
         "stack_t": "ٹیکنالوجی (سب مفت)",
     },
