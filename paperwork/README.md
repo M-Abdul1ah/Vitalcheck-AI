@@ -8,6 +8,8 @@ All submission deliverables live here. Do not put paper files in `docs/`.
 | `paper.tex` | IEEEtran two-column LaTeX source for the Overleaf IEEE Journal template |
 | `references.bib` | IEEE numeric bibliography; verify each entry before submission |
 | `VitalCheck_AI_IEEE_Paper.docx` | IEEE-style Word version (single-column title/abstract, two-column body) for hard/soft submission |
+| `VitalCheck_AI_User_Guide.pdf` | 4-page guide explaining how the app works and how to use it; for sharing with the supervisor |
+| `guide_images/` | Screenshots used in the user guide (home, emergency response, team) |
 
 Later additions in this folder: draw.io architecture diagram, 3-slide presentation, plagiarism report.
 
