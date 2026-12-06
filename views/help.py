@@ -14,7 +14,7 @@ TXT = {
         ("What does the confidence number mean?", "It is how sure the model is, adjusted (calibrated) so that 80% should be right about 8 times in 10. Below 50% for a photo, the app says it is unclear and advises a doctor."),
         ("What happens in an emergency?", f"If your message has a red-flag phrase (for example trouble breathing or chest pain), the app stops and shows a warning to call Rescue 1122."),
         ("Why does it sometimes ask for more details?", "A very short message like 'help' cannot be matched to a skin problem. Tell us where it is, how long you have had it, and whether it itches or hurts."),
-        ("Who built it?", "Muhammad Abdullah Nawaz (idea and lead) with three teammates, supervised by Mam Saba Ramzan at the University of Lahore."),
+        ("Who built it?", "Muhammad Abdullah Nawaz (idea and lead) with three teammates at the University of Lahore."),
     ]},
     "ur": {"eyebrow": "سوالات", "title": "لوگ کیا پوچھتے ہیں", "sub": "مختصر اور سچے جواب۔", "qa": [
         ("کیا VitalCheck AI ڈاکٹر ہے؟", "نہیں۔ یہ عمومی معلومات اور ممکنہ مماثلتیں دیتا ہے، تشخیص یا نسخہ نہیں۔ فکر ہو تو ڈاکٹر سے ملیں۔"),
@@ -24,7 +24,7 @@ TXT = {
         ("اعتماد کی شرح کا کیا مطلب ہے؟", "یہ ماڈل کا یقین ہے، جسے کیلیبریٹ کیا گیا ہے تاکہ 80% کا مطلب تقریباً 10 میں سے 8 بار درست ہو۔ تصویر پر 50% سے کم ہو تو ایپ کہتی ہے کہ واضح نہیں اور ڈاکٹر کا مشورہ دیتی ہے۔"),
         ("ایمرجنسی میں کیا ہوتا ہے؟", "اگر پیغام میں خطرے کی علامت ہو (مثلاً سانس کی تکلیف یا سینے میں درد) تو ایپ رک جاتی ہے اور Rescue 1122 پر کال کرنے کا انتباہ دکھاتی ہے۔"),
         ("یہ کبھی مزید تفصیل کیوں مانگتا ہے؟", "'مدد' جیسے بہت مختصر پیغام کو جلد کے مسئلے سے نہیں ملایا جا سکتا۔ بتائیں کہ مسئلہ کہاں ہے، کتنے عرصے سے ہے اور خارش یا درد ہے یا نہیں۔"),
-        ("اسے کس نے بنایا؟", "محمد عبداللہ نواز (آئیڈیا اور لیڈ) نے تین ساتھیوں کے ساتھ، زیرِ نگرانی میم صبا رمضان، یونیورسٹی آف لاہور۔"),
+        ("اسے کس نے بنایا؟", "محمد عبداللہ نواز (آئیڈیا اور لیڈ) نے تین ساتھیوں کے ساتھ، یونیورسٹی آف لاہور۔"),
     ]},
 }
 t = TXT[lang]

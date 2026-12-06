@@ -23,7 +23,7 @@ TXT = {
             {"icon": "🎓", "title": "Learning in public", "body": "This is a student project. We build our own models, measure them properly and document what we learn."},
         ],
         "credit_t": "Who is behind it",
-        "credit": "The idea, system architecture and workflow were designed by Muhammad Abdullah Nawaz. He brought in teammates to complete it, under the supervision of Mam Saba Ramzan, University of Lahore.",
+        "credit": "The idea, system architecture and workflow were designed by Muhammad Abdullah Nawaz. He brought in teammates to complete it at the University of Lahore.",
         "next_t": "Where we are going",
         "next": [
             {"num": 1, "title": "More conditions", "body": "Train on common skin problems like acne and eczema, not only moles."},
@@ -48,7 +48,7 @@ TXT = {
             {"icon": "🎓", "title": "کھلے عام سیکھنا", "body": "یہ طلبہ کا پروجیکٹ ہے۔ ہم اپنے ماڈل بناتے ہیں، انہیں ٹھیک سے ناپتے ہیں اور جو سیکھتے ہیں لکھتے ہیں۔"},
         ],
         "credit_t": "اس کے پیچھے کون ہے",
-        "credit": "آئیڈیا، سسٹم آرکیٹیکچر اور ورک فلو محمد عبداللہ نواز نے ڈیزائن کیا۔ انہوں نے اسے مکمل کرنے کے لیے ساتھیوں کو شامل کیا، زیرِ نگرانی میم صبا رمضان، یونیورسٹی آف لاہور۔",
+        "credit": "آئیڈیا، سسٹم آرکیٹیکچر اور ورک فلو محمد عبداللہ نواز نے ڈیزائن کیا۔ انہوں نے اسے مکمل کرنے کے لیے ساتھیوں کو شامل کیا، یونیورسٹی آف لاہور۔",
         "next_t": "آگے کا سفر",
         "next": [
             {"num": 1, "title": "مزید بیماریاں", "body": "صرف تل نہیں، کیل مہاسوں اور ایگزیما جیسے عام مسائل پر بھی تربیت۔"},
@@ -62,43 +62,17 @@ direction = "rtl" if lang == "ur" else "ltr"
 
 st.markdown("""
 <style>
-.vc-vision-hero {
-  position:relative; isolation:isolate; overflow:hidden; margin:1.35rem 0 1.15rem;
-  padding:clamp(1.7rem,4.2vw,3.2rem); border-radius:26px; color:#fff;
-  background:radial-gradient(circle at 88% 14%,rgba(255,255,255,.17),transparent 27%),
-             linear-gradient(125deg,#083f3b 0%,#0b625a 55%,#21877b 100%);
-  box-shadow:0 18px 42px rgba(11,79,74,.15);
-}
-.vc-vision-hero:after {
-  content:""; position:absolute; z-index:-1; width:260px; height:260px; right:-105px; top:-145px;
-  border:1px solid rgba(255,255,255,.24); border-radius:50%;
-  box-shadow:0 0 0 24px rgba(255,255,255,.045),0 0 0 54px rgba(255,255,255,.03);
-}
-.vc-vision-kicker { font-size:.75rem; font-weight:800; letter-spacing:.15em; text-transform:uppercase; opacity:.78; }
-.vc-vision-title { max-width:17ch; margin:.7rem 0 .85rem; font-size:clamp(2.1rem,4.4vw,3.45rem);
-  line-height:1.08; letter-spacing:-.035em; font-weight:800; }
-.vc-vision-sub { max-width:60ch; margin:0; font-size:1.04rem; line-height:1.75; opacity:.92; }
-.vc-vision-quote { display:flex; align-items:center; gap:.8rem; margin:1.1rem 0 1.8rem;
-  padding:1rem 1.15rem; border:1px solid #d8e5e0; border-radius:16px;
-  background:linear-gradient(110deg,#fff,#f1f7f4); color:#164c46; font-weight:650; line-height:1.7; }
-.vc-vision-spark { display:grid; place-items:center; flex:0 0 2.25rem; height:2.25rem;
-  border-radius:12px; background:#dceee8; color:#0b625a; font-size:1.1rem; }
-.vc-vision-credit { padding:1.15rem 1.3rem; border-left:4px solid #e9b9a8; border-radius:0 14px 14px 0;
-  background:#fff; color:#425c56; line-height:1.8; }
-.vc-vision-roadmap { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.85rem; margin:.5rem 0 1.2rem; }
-.vc-vision-step { padding:1.1rem; background:#fff; border:1px solid #d5e0dc; border-radius:16px;
-  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
-.vc-vision-step:hover { transform:translateY(-4px); border-color:#1d7a70; box-shadow:0 12px 24px rgba(22,48,43,.08); }
-.vc-vision-number { display:inline-grid; place-items:center; width:2rem; height:2rem; border-radius:10px;
-  background:#e3efec; color:#0b4f4a; font-weight:800; margin-bottom:.7rem; }
-.vc-vision-step h4 { margin:0 0 .4rem; color:#0b4f4a; font-size:1rem; }
-.vc-vision-step p { margin:0; color:#526b65; font-size:.9rem; line-height:1.65; }
+.vc-vision-title { max-width:20ch; font-size:clamp(2rem,3.6vw,2.8rem); }
+.vc-vision-sub { max-width:62ch; }
+.vc-vision-quote { display:flex; align-items:center; gap:.9rem; margin:1.4rem 0; }
+.vc-vision-spark { color:var(--teal); font-size:1.2rem; }
+.vc-vision-credit { margin:1rem 0 1.8rem; }
+.vc-vision-step h4 { font-family:var(--display); font-size:1.12rem; font-weight:600;
+  color:var(--pine); margin:.5rem 0 .3rem; }
+.vc-vision-step p { font-size:.92rem; line-height:1.65; color:var(--ink); margin:0; }
 [dir="rtl"].vc-vision-hero,[dir="rtl"].vc-vision-quote,[dir="rtl"].vc-vision-credit { direction:rtl; text-align:right; }
 [dir="rtl"].vc-vision-quote { flex-direction:row-reverse; }
-[dir="rtl"].vc-vision-title { letter-spacing:0; line-height:1.8; max-width: none; }
-[dir="rtl"].vc-vision-credit { border-left:0; border-right:4px solid #e9b9a8; border-radius:14px 0 0 14px; }
-@media(max-width:700px) { .vc-vision-roadmap { grid-template-columns:1fr; } .vc-vision-title { max-width:none; } }
-@media(prefers-reduced-motion:reduce) { .vc-vision-step { transition:none; } .vc-vision-step:hover { transform:none; } }
+@media(max-width:700px) { .vc-vision-title { max-width:none; } }
 </style>
 """, unsafe_allow_html=True)
 

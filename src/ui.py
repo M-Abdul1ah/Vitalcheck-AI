@@ -4,7 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from src.site_content import EMAIL, EMERGENCY_NUMBER, GITHUB_URL, SUPERVISOR
+from src.site_content import EMAIL, EMERGENCY_NUMBER, GITHUB_URL
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -54,7 +54,7 @@ def header():
             unsafe_allow_html=True,
         )
     with right:
-        st.markdown('<div class="vc-language-label">LANGUAGE <span>زبان</span></div>', unsafe_allow_html=True)
+        st.markdown('<div class="vc-language-label">Language <span>زبان</span></div>', unsafe_allow_html=True)
         st.radio(
             "Language",
             ["English", "اردو"],
@@ -97,7 +97,6 @@ FOOT = {
         "emergency_txt": f"Call Rescue {EMERGENCY_NUMBER}. Do not wait for an app.",
         "project": "Project",
         "project_txt": "5th semester project, University of Lahore.",
-        "sup": "Supervised by",
         "contact": "Contact",
         "copy": "Informational tool only. It does not diagnose or prescribe. Always consult a licensed doctor.",
         "idea": "Idea by Muhammad Abdullah Nawaz.",
@@ -109,7 +108,6 @@ FOOT = {
         "emergency_txt": f"Rescue {EMERGENCY_NUMBER} پر کال کریں۔ ایپ کا انتظار نہ کریں۔",
         "project": "پروجیکٹ",
         "project_txt": "پانچویں سمسٹر کا پروجیکٹ، یونیورسٹی آف لاہور۔",
-        "sup": "زیرِ نگرانی",
         "contact": "رابطہ",
         "copy": "یہ صرف معلوماتی ٹول ہے۔ یہ تشخیص یا دوا تجویز نہیں کرتا۔ ہمیشہ مستند ڈاکٹر سے رجوع کریں۔",
         "idea": "آئیڈیا: محمد عبداللہ نواز۔",
@@ -119,12 +117,11 @@ FOOT = {
 
 def footer(lang):
     f = FOOT[lang]
-    sup = SUPERVISOR
     st.markdown(
         f'<div class="site-footer">'
         f'<div><b>{esc(f["about"])}</b>{esc(f["about_txt"])}<br>{esc(f["idea"])}</div>'
         f'<div><b>{esc(f["emergency"])}</b>{esc(f["emergency_txt"])}<br><a href="tel:{EMERGENCY_NUMBER}">{EMERGENCY_NUMBER}</a></div>'
-        f'<div><b>{esc(f["project"])}</b>{esc(f["project_txt"])}<br>{esc(f["sup"])} {esc(sup["name"])}, {esc(sup["title_" + lang])}</div>'
+        f'<div><b>{esc(f["project"])}</b>{esc(f["project_txt"])}</div>'
         f'<div><b>{esc(f["contact"])}</b><a href="{GITHUB_URL}" target="_blank" rel="noopener">GitHub</a><br>'
         f'<a href="mailto:{EMAIL}">{esc(EMAIL)}</a></div>'
         f'<div class="copy">&copy; 2026 VitalCheck AI. {esc(f["copy"])}</div></div>',
