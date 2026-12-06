@@ -30,7 +30,7 @@ TEXT = {
         ],
         "sources": "Knowledge base matches",
         "how_title": "How it works",
-        "steps": ["Emergency check", "DermaVC-Text symptom analysis", "Knowledge base guidance"],
+        "steps": ["Emergency check", "DermaVC-Net photo analysis (if you add a photo)", "DermaVC-Text symptom analysis", "Knowledge base guidance"],
         "status": "System status",
         "safety": "Emergency check",
         "kb": "Knowledge base",
@@ -86,7 +86,7 @@ TEXT = {
         ],
         "sources": "علمی ذخیرے سے ملتی جلتی معلومات",
         "how_title": "یہ کیسے کام کرتا ہے",
-        "steps": ["ہنگامی علامات کی جانچ", "DermaVC-Text علامات کا جائزہ", "علمی ذخیرے سے رہنمائی"],
+        "steps": ["ہنگامی علامات کی جانچ", "DermaVC-Net تصویر کا جائزہ (اگر تصویر شامل کریں)", "DermaVC-Text علامات کا جائزہ", "علمی ذخیرے سے رہنمائی"],
         "status": "سسٹم کی حالت",
         "safety": "ہنگامی جانچ",
         "kb": "علمی ذخیرہ",
@@ -176,7 +176,8 @@ t = {**TEXT[lang], **EXTRA[lang]}
 def load_backend():
     backend = {"retrieve": None, "retrieve_scored": None, "kb_chunks": 0, "kb_error": None}
     try:
-        from src.embed_store import build, get_collection
+        from src.embed_store import build, get_collection, warm_up
+        warm_up()   # import of sentence-transformers takes ~50s; do it off the request path
         if get_collection().count() == 0:   # first start on a fresh server: chroma_db is not in Git
             build()
         backend["kb_chunks"] = get_collection().count()

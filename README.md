@@ -14,7 +14,7 @@ It gives general information about skin concerns and always sends serious cases 
 | Built and working | Planned (later / optional) |
 |---|---|
 | Streamlit multipage app (English/Urdu, RTL, mobile-friendly sidebar) | Phone-photo test and skin-tone fairness test |
-| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`79/79` red flags, `0/98` false alarms, `21/21` red-team probes) | Hugging Face Hub hosting for `.pt` checkpoint & Space deployment |
+| Emergency safety gate (English, Urdu, Roman Urdu) with pattern rules (`79/79` red flags, `0/98` false alarms, `21/21` red-team probes) | Phone-photo and skin-tone fairness tests; optional HF checkpoint hosting |
 | Greeting, small-talk, vague-input guard, and off-topic routing | Extra common-conditions image dataset for DermaVC-Net v1.1 |
 | **DermaVC-Text**: our own 28-class multilingual text classifier (24 clinical + 4 non-clinical, EN/Urdu/Roman Urdu) | |
 | **DermaVC-Net** photo analysis: top-3 possible matches, calibrated confidence, melanoma warning, Grad-CAM heatmap | |
@@ -26,6 +26,19 @@ It gives general information about skin concerns and always sends serious cases 
 | Input length and rate limits, feedback form, CI with `pytest` and `gitleaks` | |
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
+
+## Public demo
+
+**Free option:** Streamlit Community Cloud hosts public apps for free from GitHub. See `deploy/STREAMLIT_CLOUD.md` for the exact steps.
+
+**Hugging Face Space:** a ready-to-upload copy is in `deploy/space/` (pinned dependencies, bundled KB, text model and vision checkpoint). Spaces no longer offer a Streamlit SDK; this bundle uses the Docker SDK, which requires a PRO/Team plan. With such a plan:
+
+```powershell
+$env:HF_TOKEN = "<your Hugging Face write token>"
+venv\Scripts\python.exe scripts/upload_space.py mabdullah218/vitalcheck-ai
+```
+
+The token is read from the environment and is never written to the repo.
 
 ## How it works
 

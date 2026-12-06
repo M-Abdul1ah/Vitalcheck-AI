@@ -1,6 +1,6 @@
 """
 Feedback form storage: validates a rating, a category and a short message, then appends one row to a CSV file.
-No personal data is collected. On Hugging Face Spaces the disk is not permanent, so the file can be reset on restart.
+No personal data is collected. On Streamlit Community Cloud the disk is not permanent, so the file can be reset on restart.
 No Streamlit import here, so tests can load it.
 """
 import csv
