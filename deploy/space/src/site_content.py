@@ -11,7 +11,7 @@ EMERGENCY_NUMBER = "1122"
 
 SUPERVISOR = {
     "slug": "saba-ramzan",
-    "name": "Ms Saba Ramzan",
+    "name": "Saba Ramzan",
     "title_en": "Lecturer, Department of Computer Science",
     "title_ur": "لیکچرر، شعبہ کمپیوٹر سائنس",
     "university_en": "University of Lahore (UOL)",
