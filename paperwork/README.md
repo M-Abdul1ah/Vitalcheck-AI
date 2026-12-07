@@ -15,6 +15,7 @@ All submission deliverables live here. Do not put paper files in `docs/`.
 | `paper.txt` | Plain-text paper used for the originality check |
 | `plagiarism_self_check.md` | Manual originality review and citation audit |
 | `plagiarism_report.pdf` | Printable/shareable PDF of the originality self-check |
+| `plagiarism_highlight_report.pdf` | 4-page annotated report with red/amber highlighted similarity matches |
 
 Later additions in this folder: draw.io architecture diagram, 3-slide presentation, plagiarism report.
 
