@@ -296,14 +296,32 @@ def scroll_to_latest():
         f"""
         <script>
         (function () {{
+          const w = window.parent;
+          const doc = w.document;
           const run = () => {{
             try {{
-              const end = window.parent.document.getElementById("vc-chat-end");
+              const end = doc.getElementById("vc-chat-end");
               if (end) {{ end.scrollIntoView({{block: "end", behavior: "instant"}}); }}
             }} catch (e) {{}}
           }};
+          // Streamlit scrolls to the bottom again while it finishes the rerun (footer included).
+          // Keep the newest answer in view until the page settles, then stop watching.
+          if (w.__vcScrollObs) {{ w.__vcScrollObs.disconnect(); w.__vcScrollObs = null; }}
+          let timer = null;
+          const main = doc.querySelector('[data-testid="stAppScrollToBottomContainer"]') || doc.body;
+          const obs = new w.MutationObserver(() => {{
+            clearTimeout(timer);
+            timer = setTimeout(run, 200);
+          }});
+          obs.observe(main, {{childList: true, subtree: true}});
+          w.__vcScrollObs = obs;
           run();
-          [120, 300, 600, 1000].forEach((ms) => setTimeout(run, ms));
+          [100, 250, 500, 900].forEach((ms) => setTimeout(run, ms));
+          setTimeout(() => {{
+            obs.disconnect();
+            if (w.__vcScrollObs === obs) {{ w.__vcScrollObs = null; }}
+            run();
+          }}, 5000);
         }})();
         </script>
         <!-- scroll {st.session_state.scroll_n} -->
