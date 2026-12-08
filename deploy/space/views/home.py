@@ -3,7 +3,6 @@ import html
 import os
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 from src.limits import MAX_INPUT_CHARS as MAX_CHARS, check_input_length, check_rate_limit
 from src.pipeline import DEFAULT_MIN_MATCH_SCORE, run_pipeline
@@ -282,15 +281,34 @@ def confidence_level(p):
 
 
 def scroll_to_latest():
-    """Scroll the page to the newest chat message after sending."""
-    components.html(
-        """
+    """Scroll the chat to the newest message after a reply.
+
+    Streamlit keeps the page at the top, so the newest answer can be off-screen. The chat lives in the
+    app's own scroll container (stAppScrollToBottomContainer), not the window. The changing comment below
+    makes the component reload on every send, so the script runs each time.
+    """
+    # The anchor must come after the newest answer, so it is rendered here, not before handle().
+    st.markdown(
+        '<div id="vc-chat-end" style="scroll-margin-bottom: 7rem"></div>', unsafe_allow_html=True
+    )
+    st.session_state.scroll_n = st.session_state.get("scroll_n", 0) + 1
+    st.iframe(
+        f"""
         <script>
-        const end = window.parent.document.getElementById("vc-chat-end");
-        if (end) { end.scrollIntoView({block: "end"}); }
+        (function () {{
+          const run = () => {{
+            try {{
+              const end = window.parent.document.getElementById("vc-chat-end");
+              if (end) {{ end.scrollIntoView({{block: "end", behavior: "instant"}}); }}
+            }} catch (e) {{}}
+          }};
+          run();
+          [120, 300, 600, 1000].forEach((ms) => setTimeout(run, ms));
+        }})();
         </script>
+        <!-- scroll {st.session_state.scroll_n} -->
         """,
-        height=0,
+        height=1,
     )
 
 
@@ -446,7 +464,6 @@ with chat_tab:
 
     for m in st.session_state.messages:
         render_message(m)
-    st.markdown('<div id="vc-chat-end"></div>', unsafe_allow_html=True)
 
     if prompt or file_in is not None:
         photo_bytes = None
