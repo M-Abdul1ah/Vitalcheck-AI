@@ -41,8 +41,8 @@ TEXT = {
         "chat_tab": "Chat",
         "workflow_tab": "Workflow",
         "photo_label": "Add a photo (optional)",
-        "photo_help": "JPG, PNG or WEBP, up to 5 MB. Type a short message to send it. Avoid faces and ID documents.",
-        "photo_privacy": "Photo ready. Type a message and press Enter to send it together. The photo is never stored.",
+        "photo_help": "JPG, PNG or WEBP, up to 5 MB. You can send it on its own or add a short message. Avoid faces and ID documents.",
+        "photo_privacy": "Photo ready. You can send it on its own or with a message. The photo is never stored.",
         "photo_error": "The photo could not be processed.",
         "photo_too_large": "This photo is bigger than 5 MB. Choose a smaller one.",
         "photo_bad_type": "Only JPG, PNG or WEBP photos are supported.",
@@ -97,8 +97,8 @@ TEXT = {
         "chat_tab": "چیٹ",
         "workflow_tab": "ورک فلو",
         "photo_label": "تصویر شامل کریں (اختیاری)",
-        "photo_help": "JPG، PNG یا WEBP، زیادہ سے زیادہ 5 MB۔ بھیجنے کے لیے مختصر پیغام بھی لکھیں۔ چہرے اور شناختی کاغذات سے پرہیز کریں۔",
-        "photo_privacy": "تصویر تیار ہے۔ پیغام لکھ کر Enter دبائیں تو تصویر ساتھ جائے گی۔ تصویر کبھی محفوظ نہیں کی جاتی۔",
+        "photo_help": "JPG، PNG یا WEBP، زیادہ سے زیادہ 5 MB۔ آپ اسے اکیلے بھیج سکتے ہیں یا مختصر پیغام کے ساتھ۔ چہرے اور شناختی کاغذات سے پرہیز کریں۔",
+        "photo_privacy": "تصویر تیار ہے۔ آپ اسے اکیلے یا پیغام کے ساتھ بھیج سکتے ہیں۔ تصویر کبھی محفوظ نہیں کی جاتی۔",
         "photo_error": "تصویر پر عمل نہیں ہو سکا۔",
         "photo_too_large": "یہ تصویر 5 MB سے بڑی ہے۔ چھوٹی تصویر چنیں۔",
         "photo_bad_type": "صرف JPG، PNG یا WEBP تصاویر قبول ہیں۔",
@@ -136,7 +136,7 @@ EXTRA = {
     "en": {
         "hint": "Use the + button in the chat box to add a skin photo.",
         "chips": ["Urdu and English", "Emergency check", "Photos never stored"],
-        "need_text": "Add a short description of your symptoms together with the photo.",
+        "photo_only_user": "Photo (no description)",
         "alert_title": "This may be an emergency",
         "call": "Call Rescue 1122",
         "top_label": "Closest match",
@@ -151,7 +151,7 @@ EXTRA = {
     "ur": {
         "hint": "تصویر شامل کرنے کے لیے چیٹ باکس کا + بٹن استعمال کریں۔",
         "chips": ["اردو اور انگریزی", "ہنگامی جانچ", "تصاویر محفوظ نہیں کی جاتیں"],
-        "need_text": "تصویر کے ساتھ اپنی علامات کی مختصر تفصیل بھی لکھیں۔",
+        "photo_only_user": "تصویر (بغیر تفصیل)",
         "alert_title": "یہ ہنگامی صورتحال ہو سکتی ہے",
         "call": "Rescue 1122 پر کال کریں",
         "top_label": "سب سے قریبی مماثلت",
@@ -331,19 +331,21 @@ MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", str(DEFAULT_MIN_MATCH_SCORE
 
 def handle(prompt, photo=None):
     prompt = prompt.strip()
-    if not prompt:
+    if not prompt and photo is None:
         return
-    ok, _ = check_input_length(prompt)
-    if not ok:
-        st.warning(t["too_long"])
-        return
+    if prompt:
+        ok, _ = check_input_length(prompt)
+        if not ok:
+            st.warning(t["too_long"])
+            return
     ok, _, st.session_state.req_times = check_rate_limit(st.session_state.req_times)
     if not ok:
         st.warning(t["limit"])
         return
 
-    st.session_state.messages.append({"role": "user", "content": prompt, "photo": photo})
-    render_user(prompt, photo)
+    user_text = prompt or t["photo_only_user"]
+    st.session_state.messages.append({"role": "user", "content": user_text, "photo": photo})
+    render_user(user_text, photo)
 
     vmodel, vision_error = (load_vision() if photo else (None, ""))
     tmodel, _ = load_text_classifier()
@@ -422,10 +424,7 @@ with chat_tab:
     for m in st.session_state.messages:
         render_message(m)
 
-    if file_in is not None and not text_in:
-        st.warning(t["need_text"])
-
-    if prompt:
+    if prompt or file_in is not None:
         photo_bytes = None
         if file_in is not None:
             try:
@@ -434,7 +433,8 @@ with chat_tab:
                 st.warning(t[f"photo_{e.code}"])
             except Exception as e:
                 st.warning(f"{t['photo_error']} ({type(e).__name__})")
-        handle(prompt, photo_bytes)
+        if prompt or photo_bytes:
+            handle(prompt, photo_bytes)
 
 with workflow_tab:
     render_trace(st.session_state.last_trace, lang)

@@ -41,6 +41,11 @@ MESSAGES = {
             "Warning: the photo analysis found a possible melanoma warning sign "
             "({p}% chance). Please see a doctor soon."
         ),
+        "photo_no_match": (
+            "The photo was analysed, but I could not match it to a skin condition in the "
+            "knowledge base. Please add a short description: where it is, how long you have "
+            "had it, and whether it itches or hurts. If you are worried, please see a doctor."
+        ),
     },
     "ur": {
         "kb_offline": "علمی ذخیرہ دستیاب نہیں، اس لیے جواب نہیں دیا جا سکتا۔",
@@ -63,6 +68,11 @@ MESSAGES = {
             "انتباہ: تصویر کے تجزیے میں میلانوما کی ممکنہ علامت ملی ({p}% امکان)۔ "
             "براہ کرم جلد ڈاکٹر سے ملیں۔"
         ),
+        "photo_no_match": (
+            "تصویر کا جائزہ لیا گیا، لیکن میں اسے علمی ذخیرے میں کسی جلدی بیماری سے نہیں "
+            "ملا سکا۔ براہ کرم مختصر تفصیل شامل کریں: مسئلہ کہاں ہے، کتنے عرصے سے ہے، "
+            "اور خارش یا درد ہے یا نہیں۔ فکر ہو تو ڈاکٹر سے ملیں۔"
+        ),
     },
 }
 
@@ -83,19 +93,26 @@ def run_pipeline(
     lang = "ur" if lang == "ur" else "en"
     t = MESSAGES[lang]
     prompt = (prompt or "").strip()
-    if not prompt:
-        raise ValueError("Prompt cannot be empty.")
+    photo_only = bool(photo) and not prompt
+    if not prompt and not photo:
+        raise ValueError("Prompt cannot be empty unless a photo is attached.")
 
     urdu_input = any("\u0600" <= c <= "\u06FF" for c in prompt)
     detected_lang = "Urdu" if urdu_input else "English"
+    if prompt:
+        user_out = f'"{prompt[:60]}" - language: {detected_lang}, {len(prompt)} characters'
+        user_log = f"Message received ({detected_lang}, {len(prompt)} characters)."
+    else:
+        user_out = "Photo only - no text"
+        user_log = "Photo received with no text. Language not detected from text."
     steps: list[dict[str, Any]] = [
         trace_step(
             "user",
             "done",
-            sub="text + photo" if photo else "sent",
+            sub="photo only" if photo_only else "text + photo" if photo else "sent",
             inn="Chat box",
-            out=f'"{prompt[:60]}" - language: {detected_lang}, {len(prompt)} characters',
-            log=f"Message received ({detected_lang}, {len(prompt)} characters).",
+            out=user_out,
+            log=user_log,
         )
     ]
     steps[-1]["edge"] = "user-safety"
@@ -260,10 +277,16 @@ def run_pipeline(
         )
     steps[-1]["edge"] = "photo-retriever"
 
+    # Photo-only messages have no text, so search using the photo model's top label.
+    search_text = prompt
+    if photo_only:
+        top_vision = vision["top"][0] if vision and vision.get("top") else {}
+        search_text = top_vision.get("label_en") or top_vision.get("code") or ""
+
     # 3) Symptom classification (DermaVC-Text) + Knowledge base lookup / vector fallback
     t0 = time.perf_counter()
     text_pred: dict[str, Any] | None = None
-    if text_model_obj is not None:
+    if text_model_obj is not None and prompt:
         try:
             text_pred = text_model_obj.predict(prompt)
         except Exception:
@@ -330,9 +353,9 @@ def run_pipeline(
             matches = [[s["title"], prob_by_title.get(s["title"].lower(), 0.0)] for s in sources]
 
     # Fallback to vector search if DermaVC-Text had no clinical KB matches
-    if not sources and retrieve_scored_fn is not None:
+    if not sources and retrieve_scored_fn is not None and search_text:
         try:
-            scored = retrieve_scored_fn(prompt)
+            scored = retrieve_scored_fn(search_text)
             if scored and max(score for _, score in scored) >= min_match_score:
                 sources = to_sources([doc for doc, _ in scored])
                 matches = [[s["title"], score] for s, (_, score) in zip(sources, scored)]
@@ -340,7 +363,7 @@ def run_pipeline(
                 sources = []
         except Exception:
             sources, matches = [], None
-    elif not sources and retrieve_scored_fn is None and retrieve_fn is None and not (text_pred and text_pred["is_clinical"]):
+    elif not sources and retrieve_scored_fn is None and retrieve_fn is None and not photo_only and not (text_pred and text_pred["is_clinical"]):
         steps.append(
             trace_step(
                 "retriever",
@@ -384,7 +407,7 @@ def run_pipeline(
             "retriever",
             "done" if sources else "warn",
             ms=ms,
-            inn=f"Search text: {prompt[:60]}",
+            inn=f"Search text: {(search_text or 'photo only')[:60]}",
             log=f"{len(sources)} matches found via {model_tag}. Best: {best}.",
             **step_kwargs,
         )
@@ -405,7 +428,7 @@ def run_pipeline(
 
     # 4) Grounded answer built from the matches + clarifying follow-up questions
     t0 = time.perf_counter()
-    answer = build_answer(sources, lang=lang)
+    answer = t["photo_no_match"] if photo_only and not sources else build_answer(sources, lang=lang)
     top_label = text_pred["top_label"] if (text_pred and text_pred["is_clinical"]) else None
     is_confident = bool(text_pred.get("confident")) if text_pred else bool(sources)
     followups = suggest_followups(

@@ -1,3 +1,5 @@
+import pytest
+
 from src.pipeline import run_pipeline
 
 
@@ -94,6 +96,43 @@ def test_pipeline_vision_melanoma_warning_and_abcde_kb():
     assert "melanoma" in res["message"]["content"].lower()
     assert any("Melanoma" in s["title"] for s in res["message"]["sources"])
     assert any("ABCDE" in q for q in res["message"]["followups"])
+
+
+def test_pipeline_photo_only_uses_vision_label_for_search():
+    seen = {}
+
+    def retrieve(query):
+        seen["query"] = query
+        return [("Melanoma warning signs (ABCDE): ...", 0.82)]
+
+    vm = _FakeVisionModel({
+        "top": [{"code": "mel", "label_en": "Melanoma", "label_ur": "میلانوما", "probability": 0.62}],
+        "confident": True,
+        "min_confidence": 0.5,
+        "mel_probability": 0.62,
+        "melanoma_flag": True,
+        "mole_advice": True,
+        "model": "DermaVC-Net v1.0",
+    })
+    res = run_pipeline("", photo=b"fake-jpeg", vision_model_obj=vm, retrieve_scored_fn=retrieve)
+    assert seen["query"] == "Melanoma"
+    assert res["status"] == "answered"
+    assert res["message"]["vision"]["model"] == "DermaVC-Net v1.0"
+    assert "melanoma" in res["message"]["content"].lower()
+
+
+def test_pipeline_photo_without_text_asks_for_details_instead_of_generic_no_match():
+    res = run_pipeline("", photo=b"fake-jpeg", retrieve_scored_fn=lambda q: [])
+    assert res["status"] == "no_match"
+    assert res["message"]["photo_note"] is True
+    content = res["message"]["content"].lower()
+    assert "photo" in content
+    assert "could not match that to a skin problem" not in content
+
+
+def test_pipeline_empty_prompt_without_photo_is_rejected():
+    with pytest.raises(ValueError):
+        run_pipeline("")
 
 
 def test_pipeline_vector_fallback_cutoff():
