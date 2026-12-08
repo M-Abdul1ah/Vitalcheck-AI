@@ -130,6 +130,56 @@ def test_pipeline_photo_without_text_asks_for_details_instead_of_generic_no_matc
     assert "could not match that to a skin problem" not in content
 
 
+def test_pipeline_followup_uses_earlier_user_message():
+    seen = {}
+
+    def retrieve(query):
+        seen["query"] = query
+        return [("Dandruff: ...", 0.81)]
+
+    res = run_pipeline(
+        "and in winter?",
+        history=["I have dandruff"],
+        retrieve_scored_fn=retrieve,
+    )
+    assert "dandruff" in seen["query"].lower()
+    assert res["status"] == "answered"
+    assert res["message"]["sources"][0]["title"] == "Dandruff"
+
+
+def test_pipeline_complete_description_does_not_pull_earlier_context():
+    seen = {}
+
+    def retrieve(query):
+        seen["query"] = query
+        return [("Eczema (atopic dermatitis): ...", 0.8)]
+
+    run_pipeline(
+        "Itchy red patches on my elbows",
+        history=["I have dandruff"],
+        retrieve_scored_fn=retrieve,
+    )
+    assert "dandruff" not in seen["query"].lower()
+
+
+def test_pipeline_vague_followup_with_history_is_answered_not_asked_for_details():
+    def retrieve(query):
+        return [("Eczema (atopic dermatitis): ...", 0.9)] if "rash" in query.lower() else []
+
+    res = run_pipeline(
+        "what about it",
+        history=["Itchy red rash on my arm"],
+        retrieve_scored_fn=retrieve,
+    )
+    assert res["status"] == "answered"
+    assert res["message"]["sources"]
+
+
+def test_pipeline_history_cannot_trigger_an_emergency():
+    res = run_pipeline("and now?", history=["I have chest pain and cannot breathe"])
+    assert res["status"] != "emergency"
+
+
 def test_pipeline_empty_prompt_without_photo_is_rejected():
     with pytest.raises(ValueError):
         run_pipeline("")

@@ -344,6 +344,10 @@ def handle(prompt, photo=None):
         return
 
     user_text = prompt or t["photo_only_user"]
+    history = [
+        m["content"] for m in st.session_state.messages
+        if m["role"] == "user" and m.get("content") and m["content"] != t["photo_only_user"]
+    ][-4:]
     st.session_state.messages.append({"role": "user", "content": user_text, "photo": photo})
     render_user(user_text, photo)
 
@@ -354,6 +358,7 @@ def handle(prompt, photo=None):
         prompt,
         photo=photo,
         lang=lang,
+        history=history,
         text_model_obj=tmodel,
         vision_model_obj=vmodel,
         vision_unavailable_reason=vision_error,

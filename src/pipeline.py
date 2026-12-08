@@ -9,7 +9,7 @@ import time
 from typing import Any, Callable
 
 from src.followup import suggest_followups
-from src.input_guard import is_too_vague
+from src.input_guard import is_too_vague, normalize
 from src.intent import classify_intent
 from src.kb import build_answer, lookup_titles, to_sources
 from src.output_check import apply_output_check
@@ -18,6 +18,28 @@ from src.trace import make_trace, ms_since, skipped
 from src.trace import step as trace_step
 
 DEFAULT_MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", "0.30"))
+
+# Words that usually point back to the previous message instead of naming a new symptom.
+FOLLOWUP_WORDS = {
+    "it", "its", "this", "that", "these", "those", "they", "them", "their",
+    "same", "also", "too", "again", "still", "now", "then", "there", "about",
+    "worse", "better", "more", "less", "spreading", "started", "stopped",
+    "yeh", "ye", "woh", "wo", "isi", "us", "ab", "phir", "bhi", "aur",
+    "kya", "kaise", "kahan", "wahan", "yahan", "kam", "zyada", "pehle", "baad",
+}
+
+
+def needs_context(text: str) -> bool:
+    """True when a message reads like a follow-up rather than a full description."""
+    words = normalize(text).split()
+    if not words:
+        return False
+    if is_too_vague(text):
+        return True
+    if words[0] in {"and", "aur", "also", "plus"}:
+        return True
+    return len(words) <= 8 and bool(set(words) & FOLLOWUP_WORDS)
+
 
 MESSAGES = {
     "en": {
@@ -82,6 +104,7 @@ def run_pipeline(
     photo: bytes | None = None,
     lang: str = "en",
     *,
+    history: list[str] | None = None,
     text_model_obj: Any = None,
     vision_model_obj: Any = None,
     vision_unavailable_reason: str = "",
@@ -99,12 +122,23 @@ def run_pipeline(
 
     urdu_input = any("\u0600" <= c <= "\u06FF" for c in prompt)
     detected_lang = "Urdu" if urdu_input else "English"
+
+    # Earlier user messages are used only when this message reads like a follow-up.
+    history = [h.strip() for h in (history or []) if isinstance(h, str) and h.strip()]
+    context_text = ""
+    if history and not photo_only and needs_context(prompt):
+        prior = [h for h in history if not needs_context(h)]
+        context_text = " ".join(prior[-2:]).strip()[-300:]
+
     if prompt:
         user_out = f'"{prompt[:60]}" - language: {detected_lang}, {len(prompt)} characters'
         user_log = f"Message received ({detected_lang}, {len(prompt)} characters)."
     else:
         user_out = "Photo only - no text"
         user_log = "Photo received with no text. Language not detected from text."
+    if context_text:
+        user_out += f' + earlier context: "{context_text[:60]}"'
+        user_log += " Earlier message used for context."
     steps: list[dict[str, Any]] = [
         trace_step(
             "user",
@@ -193,8 +227,8 @@ def run_pipeline(
             "report": None,
         }
 
-    # 1b) Input guard for too-vague messages
-    if is_too_vague(prompt) and not photo:
+    # 1b) Input guard for too-vague messages (a follow-up can use earlier context)
+    if is_too_vague(prompt) and not photo and not context_text:
         steps[-1]["edge"] = "safety-resolution"
         steps.append(skipped(["photo", "retriever", "ai", "output"], "The message is too vague to search."))
         steps.append(
@@ -282,13 +316,15 @@ def run_pipeline(
     if photo_only:
         top_vision = vision["top"][0] if vision and vision.get("top") else {}
         search_text = top_vision.get("label_en") or top_vision.get("code") or ""
+    if context_text:
+        search_text = f"{context_text} {prompt}".strip()
 
     # 3) Symptom classification (DermaVC-Text) + Knowledge base lookup / vector fallback
     t0 = time.perf_counter()
     text_pred: dict[str, Any] | None = None
     if text_model_obj is not None and prompt:
         try:
-            text_pred = text_model_obj.predict(prompt)
+            text_pred = text_model_obj.predict(search_text)
         except Exception:
             text_pred = None
 
