@@ -74,6 +74,7 @@ TEXT = {
         "chunks": "chunks",
         "followup_title": "Helpful questions to consider (or share with your doctor):",
         "source_ref": "Source:",
+        "context_used": "Earlier message + this message:",
     },
     "ur": {
         "title": "آپ کی جلد کیا کہہ رہی ہے؟",
@@ -130,6 +131,7 @@ TEXT = {
         "chunks": "حصے",
         "followup_title": "مزید غور کرنے یا ڈاکٹر کو بتانے کے لیے مفید سوالات:",
         "source_ref": "ماخذ:",
+        "context_used": "پہلا پیغام + یہ پیغام:",
     },
 }
 
@@ -329,6 +331,8 @@ def render_message(m):
             if m.get("text_pred"):
                 render_text_pred(m["text_pred"])
             st.markdown(m["content"])
+            if m.get("context_used"):
+                st.caption(f"{t['context_used']} “{m['context_used']}”")
             if m.get("vision"):
                 render_vision(m["vision"])
             elif m.get("photo_note"):

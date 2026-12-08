@@ -366,6 +366,8 @@ def run_pipeline(
                 "content": t[msg_key],
                 "sources": [],
             }
+            if context_text:
+                msg_nc["context_used"] = search_text
             if followups:
                 msg_nc["followups"] = followups
             return {
@@ -538,6 +540,8 @@ def run_pipeline(
     }
     if text_pred and text_pred["is_clinical"]:
         msg["text_pred"] = text_pred
+    if context_text:
+        msg["context_used"] = search_text
 
     trace = make_trace(prompt, steps, tone, end)
     return {"status": status, "message": msg, "trace": trace, "report": report}

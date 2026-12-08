@@ -147,6 +147,24 @@ def test_pipeline_followup_uses_earlier_user_message():
     assert res["message"]["sources"][0]["title"] == "Dandruff"
 
 
+def test_pipeline_reports_combined_context_with_answer():
+    res = run_pipeline(
+        "and in winter?",
+        history=["I have dandruff"],
+        retrieve_scored_fn=lambda q: [("Dandruff: ...", 0.81)],
+    )
+    assert res["message"]["context_used"] == "I have dandruff and in winter?"
+
+
+def test_pipeline_omits_context_key_when_no_earlier_message_was_used():
+    res = run_pipeline(
+        "Itchy red patches on my elbows",
+        history=["I have dandruff"],
+        retrieve_scored_fn=lambda q: [("Eczema (atopic dermatitis): ...", 0.8)],
+    )
+    assert "context_used" not in res["message"]
+
+
 def test_pipeline_complete_description_does_not_pull_earlier_context():
     seen = {}
 
