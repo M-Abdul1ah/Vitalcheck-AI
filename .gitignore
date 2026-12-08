@@ -232,3 +232,6 @@ models/text_models/*
 !models/text_models/model_a_tfidf.pkl
 *.zip
 data/feedback.csv
+
+# Submission paperwork stays local only
+paperwork/
