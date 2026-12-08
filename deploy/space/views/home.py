@@ -3,6 +3,7 @@ import html
 import os
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.limits import MAX_INPUT_CHARS as MAX_CHARS, check_input_length, check_rate_limit
 from src.pipeline import DEFAULT_MIN_MATCH_SCORE, run_pipeline
@@ -278,6 +279,19 @@ def confidence_level(p):
     return "hi" if p >= 0.75 else "mid" if p >= 0.5 else "lo"
 
 
+def scroll_to_latest():
+    """Scroll the page to the newest chat message after sending."""
+    components.html(
+        """
+        <script>
+        const end = window.parent.document.getElementById("vc-chat-end");
+        if (end) { end.scrollIntoView({block: "end"}); }
+        </script>
+        """,
+        height=0,
+    )
+
+
 def render_text_pred(tp):
     """Symptom analysis card: closest match with a confidence badge, then the other possibilities."""
     if not tp.get("confident"):
@@ -428,6 +442,7 @@ with chat_tab:
 
     for m in st.session_state.messages:
         render_message(m)
+    st.markdown('<div id="vc-chat-end"></div>', unsafe_allow_html=True)
 
     if prompt or file_in is not None:
         photo_bytes = None
@@ -440,6 +455,7 @@ with chat_tab:
                 st.warning(f"{t['photo_error']} ({type(e).__name__})")
         if prompt or photo_bytes:
             handle(prompt, photo_bytes)
+            scroll_to_latest()
 
 with workflow_tab:
     render_trace(st.session_state.last_trace, lang)
