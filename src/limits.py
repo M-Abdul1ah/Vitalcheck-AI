@@ -5,6 +5,11 @@ MAX_REQUESTS = 20
 WINDOW_SECONDS = 3600
 
 
+def normalize_prompt(text):
+    """Return a stripped prompt, treating a missing prompt as empty."""
+    return (text or "").strip()
+
+
 def check_input_length(text, max_chars=MAX_INPUT_CHARS):
     if len(text) > max_chars:
         return False, f"Message too long ({len(text)} chars). Max is {max_chars}."

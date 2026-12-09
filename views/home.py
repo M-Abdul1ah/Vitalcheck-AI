@@ -4,7 +4,7 @@ import os
 
 import streamlit as st
 
-from src.limits import MAX_INPUT_CHARS as MAX_CHARS, check_input_length, check_rate_limit
+from src.limits import MAX_INPUT_CHARS as MAX_CHARS, check_input_length, check_rate_limit, normalize_prompt
 from src.pipeline import DEFAULT_MIN_MATCH_SCORE, run_pipeline
 from src.report_gen import build_report
 from src.vision_agent import ImageError, prepare_image
@@ -384,7 +384,7 @@ MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", str(DEFAULT_MIN_MATCH_SCORE
 
 
 def handle(prompt, photo=None):
-    prompt = prompt.strip()
+    prompt = normalize_prompt(prompt)
     if not prompt and photo is None:
         return
     if prompt:
