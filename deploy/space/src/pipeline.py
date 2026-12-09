@@ -135,7 +135,7 @@ def run_pipeline(
             and not is_too_vague(h)
             and not check_emergency(h)
         ]
-        context_text = " ".join(prior[-2:]).strip()[-300:]
+        context_text = " ".join(prior[-1:]).strip()[-300:]
 
     if prompt:
         user_out = f'"{prompt[:60]}" - language: {detected_lang}, {len(prompt)} characters'

@@ -266,6 +266,22 @@ def test_pipeline_followup_ignores_emergency_history():
     assert res["message"]["context_used"] == "I have dandruff and in winter?"
 
 
+def test_pipeline_followup_uses_only_the_most_recent_complaint():
+    seen = {}
+
+    def retrieve(query):
+        seen["query"] = query
+        return [("Dandruff: ...", 0.81)]
+
+    res = run_pipeline(
+        "and in winter?",
+        history=["itchy red patches on my elbows", "I have dandruff"],
+        retrieve_scored_fn=retrieve,
+    )
+    assert seen["query"] == "I have dandruff and in winter?"
+    assert res["message"]["context_used"] == "I have dandruff and in winter?"
+
+
 def test_pipeline_roman_urdu_sentence_with_aur_is_not_treated_as_followup():
     seen = {}
 
