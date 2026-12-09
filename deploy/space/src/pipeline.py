@@ -24,7 +24,7 @@ FOLLOWUP_WORDS = {
     "it", "its", "this", "that", "these", "those", "they", "them", "their",
     "same", "also", "too", "again", "still", "now", "then", "there", "about",
     "worse", "better", "more", "less", "spreading", "started", "stopped",
-    "yeh", "ye", "woh", "wo", "isi", "us", "ab", "phir", "bhi", "aur",
+    "yeh", "ye", "woh", "wo", "isi", "us", "ab", "phir",
     "kya", "kaise", "kahan", "wahan", "yahan", "kam", "zyada", "pehle", "baad",
 }
 
@@ -133,6 +133,7 @@ def run_pipeline(
             and classify_intent(h) == "other"
             and not is_probably_off_topic(h)
             and not is_too_vague(h)
+            and not check_emergency(h)
         ]
         context_text = " ".join(prior[-2:]).strip()[-300:]
 
