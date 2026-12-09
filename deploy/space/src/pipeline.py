@@ -127,7 +127,13 @@ def run_pipeline(
     history = [h.strip() for h in (history or []) if isinstance(h, str) and h.strip()]
     context_text = ""
     if history and not photo_only and needs_context(prompt):
-        prior = [h for h in history if not needs_context(h)]
+        prior = [
+            h for h in history
+            if not needs_context(h)
+            and classify_intent(h) == "other"
+            and not is_probably_off_topic(h)
+            and not is_too_vague(h)
+        ]
         context_text = " ".join(prior[-2:]).strip()[-300:]
 
     if prompt:

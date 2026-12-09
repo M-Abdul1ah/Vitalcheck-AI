@@ -228,6 +228,28 @@ def test_pipeline_reports_combined_context_with_answer():
     assert res["message"]["context_used"] == "I have dandruff and in winter?"
 
 
+def test_pipeline_followup_ignores_offtopic_and_smalltalk_history():
+    seen = {}
+
+    def retrieve(query):
+        seen["query"] = query
+        return [("Dandruff: ...", 0.81)]
+
+    res = run_pipeline(
+        "and in winter?",
+        history=[
+            "multiply 100 by 100",
+            "what is the capital of france",
+            "my knee hurts when i run",
+            "hello",
+            "I have dandruff",
+        ],
+        retrieve_scored_fn=retrieve,
+    )
+    assert seen["query"] == "I have dandruff and in winter?"
+    assert res["message"]["context_used"] == "I have dandruff and in winter?"
+
+
 def test_pipeline_omits_context_key_when_no_earlier_message_was_used():
     res = run_pipeline(
         "Itchy red patches on my elbows",
