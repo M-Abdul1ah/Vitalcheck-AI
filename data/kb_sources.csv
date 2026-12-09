@@ -2,7 +2,7 @@ entry,source_name,source_url,link_checked,doctor_reviewed
 Eczema,NHS - Atopic eczema,https://www.nhs.uk/conditions/atopic-eczema/,no,no
 Psoriasis,NHS - Psoriasis,https://www.nhs.uk/conditions/psoriasis/,no,no
 Acne,NHS - Acne,https://www.nhs.uk/conditions/acne/,no,no
-Ringworm,NHS - Ringworm and other fungal infections,https://www.nhs.uk/conditions/ringworm-and-other-fungal-infections/,no,no
+Ringworm,NHS - Ringworm,https://www.nhs.uk/conditions/ringworm/,no,no
 Contact dermatitis,NHS - Contact dermatitis,https://www.nhs.uk/conditions/contact-dermatitis/,no,no
 Hives,NHS - Hives,https://www.nhs.uk/conditions/hives/,no,no
 Scabies,NHS - Scabies,https://www.nhs.uk/conditions/scabies/,no,no
@@ -16,8 +16,8 @@ Vitiligo,NHS - Vitiligo,https://www.nhs.uk/conditions/vitiligo/,no,no
 Heat rash,NHS - Prickly heat,https://www.nhs.uk/conditions/prickly-heat/,no,no
 Sunburn,NHS - Sunburn,https://www.nhs.uk/conditions/sunburn/,no,no
 Insect bites,NHS - Insect bites and stings,https://www.nhs.uk/conditions/insect-bites-and-stings/,no,no
-Dry skin,NHS - Dry skin,https://www.nhs.uk/conditions/dry-skin/,no,no
-Folliculitis,NHS - Folliculitis,https://www.nhs.uk/conditions/folliculitis/,no,no
+Dry skin,DermNet - Dry skin,https://dermnetnz.org/topics/dry-skin,no,no
+Folliculitis,DermNet - Folliculitis,https://dermnetnz.org/topics/folliculitis,no,no
 Boils,NHS - Boils,https://www.nhs.uk/conditions/boils/,no,no
 Keratosis pilaris,DermNet - Keratosis pilaris,https://dermnetnz.org/topics/keratosis-pilaris,no,no
 Melasma,DermNet - Melasma,https://dermnetnz.org/topics/melasma,no,no

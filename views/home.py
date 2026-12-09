@@ -33,6 +33,7 @@ TEXT = {
         "steps": ["Emergency check", "DermaVC-Net photo analysis (if you add a photo)", "DermaVC-Text symptom analysis", "Knowledge base guidance"],
         "status": "System status",
         "safety": "Emergency check",
+        "text_status": "DermaVC-Text (28 classes)",
         "kb": "Knowledge base",
         "on": "ready",
         "off": "offline",
@@ -90,6 +91,7 @@ TEXT = {
         "steps": ["ہنگامی علامات کی جانچ", "DermaVC-Net تصویر کا جائزہ (اگر تصویر شامل کریں)", "DermaVC-Text علامات کا جائزہ", "علمی ذخیرے سے رہنمائی"],
         "status": "سسٹم کی حالت",
         "safety": "ہنگامی جانچ",
+        "text_status": "DermaVC-Text (28 کلاسز)",
         "kb": "علمی ذخیرہ",
         "on": "فعال",
         "off": "بند",
@@ -443,7 +445,7 @@ with st.sidebar:
     text_ok = text_model.is_available()
     st.markdown(
         pill(t["safety"], True)
-        + pill("DermaVC-Text (28 classes)", text_ok)
+        + pill(t["text_status"], text_ok)
         + pill(f"{t['kb']} ({backend['kb_chunks']} {t['chunks']})", kb_ok),
         unsafe_allow_html=True,
     )
