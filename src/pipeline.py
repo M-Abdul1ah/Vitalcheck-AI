@@ -9,7 +9,7 @@ import time
 from typing import Any, Callable
 
 from src.followup import suggest_followups
-from src.input_guard import is_too_vague, normalize
+from src.input_guard import has_skin_signal, is_probably_off_topic, is_too_vague, normalize
 from src.intent import classify_intent
 from src.kb import build_answer, lookup_titles, to_sources
 from src.output_check import apply_output_check
@@ -254,6 +254,33 @@ def run_pipeline(
             "report": None,
         }
 
+    # 1c) Off-topic guard for clear non-skin requests (maths, code, weather, etc.)
+    if is_probably_off_topic(prompt) and not photo:
+        steps[-1]["edge"] = "safety-resolution"
+        steps.append(skipped(["photo", "retriever", "ai", "output"], "The message is not about skin, hair or nails."))
+        steps.append(
+            trace_step(
+                "resolution",
+                "warn",
+                sub="Off topic",
+                inn="Message text",
+                out="OFF_TOPIC - no skin, hair or nail content found",
+                log="Clear non-skin request; knowledge base not searched.",
+            )
+        )
+        trace = make_trace(prompt, steps, "warning", t["off_topic"])
+        return {
+            "status": "off_topic",
+            "message": {
+                "role": "assistant",
+                "kind": "info",
+                "content": t["off_topic"],
+                "sources": [],
+            },
+            "trace": trace,
+            "report": None,
+        }
+
     # 2) Photo analysis (DermaVC-Net)
     vision: dict[str, Any] | None = None
     vision_error = vision_unavailable_reason
@@ -319,6 +346,10 @@ def run_pipeline(
     if context_text:
         search_text = f"{context_text} {prompt}".strip()
 
+    # A low-confidence clinical guess on text with no skin signal is noise,
+    # not a diagnosis.  It must not select a knowledge-base entry by title.
+    skin_signal = has_skin_signal(search_text)
+
     # 3) Symptom classification (DermaVC-Text) + Knowledge base lookup / vector fallback
     t0 = time.perf_counter()
     text_pred: dict[str, Any] | None = None
@@ -379,7 +410,7 @@ def run_pipeline(
 
     sources: list[dict[str, str]] = []
     matches: list[list[Any]] | None = None
-    if text_pred and text_pred["is_clinical"]:
+    if text_pred and text_pred["is_clinical"] and (skin_signal or text_pred.get("confident")):
         titles = [item.get("kb_title") for item in text_pred["top"] if item.get("kb_title")]
         sources = lookup_titles(titles)
         if sources:
@@ -390,8 +421,15 @@ def run_pipeline(
             }
             matches = [[s["title"], prob_by_title.get(s["title"].lower(), 0.0)] for s in sources]
 
-    # Fallback to vector search if DermaVC-Text had no clinical KB matches
-    if not sources and retrieve_scored_fn is not None and search_text:
+    # Fallback to vector search if DermaVC-Text had no clinical KB matches.
+    # Only search when the text carries a skin signal (or a photo is the input),
+    # so an arbitrary sentence cannot be pulled into a weak skin match.
+    if (
+        not sources
+        and retrieve_scored_fn is not None
+        and search_text
+        and (photo_only or skin_signal or (text_pred and text_pred.get("confident") and text_pred["is_clinical"]))
+    ):
         try:
             scored = retrieve_scored_fn(search_text)
             if scored and max(score for _, score in scored) >= min_match_score:

@@ -54,6 +54,78 @@ def test_pipeline_off_topic_routed_without_kb_hallucination():
     assert "skin" in res["message"]["content"].lower()
 
 
+def test_pipeline_math_query_is_off_topic_even_if_classifier_guesses_a_disease():
+    tm = _FakeTextModel({
+        "top": [{"label": "cellulitis", "name": "Cellulitis", "name_ur": "سیلولائٹس", "probability": 0.0624, "kb_title": "Cellulitis (skin infection)"}],
+        "top_label": "cellulitis",
+        "top_name": "Cellulitis",
+        "probability": 0.0624,
+        "confident": False,
+        "is_clinical": True,
+        "kb_title": "Cellulitis (skin infection)",
+    })
+    res = run_pipeline(
+        "multiply 100 by 100",
+        text_model_obj=tm,
+        retrieve_scored_fn=lambda q: [("Cellulitis (skin infection): ...", 0.95)],
+    )
+    assert res["status"] == "off_topic"
+    assert res["message"]["sources"] == []
+    assert "skin" in res["message"]["content"].lower()
+
+
+def test_pipeline_non_skin_body_complaint_is_off_topic():
+    tm = _FakeTextModel({
+        "top": [{"label": "boils", "name": "Boils", "name_ur": "پھوڑے", "probability": 0.0518, "kb_title": "Boils"}],
+        "top_label": "boils",
+        "top_name": "Boils",
+        "probability": 0.0518,
+        "confident": False,
+        "is_clinical": True,
+        "kb_title": "Boils",
+    })
+    for query in ("my knee hurts when i run", "i have a headache"):
+        res = run_pipeline(query, text_model_obj=tm)
+        assert res["status"] == "off_topic", query
+        assert res["message"]["sources"] == [], query
+
+
+def test_pipeline_low_confidence_clinical_label_with_skin_signal_still_answers():
+    tm = _FakeTextModel({
+        "top": [{"label": "dandruff", "name": "Dandruff", "name_ur": "خشکی", "probability": 0.115, "kb_title": "Dandruff (seborrheic dermatitis of the scalp)"}],
+        "top_label": "dandruff",
+        "top_name": "Dandruff",
+        "probability": 0.115,
+        "confident": False,
+        "is_clinical": True,
+        "kb_title": "Dandruff (seborrheic dermatitis of the scalp)",
+    })
+    res = run_pipeline("I have dandruff", text_model_obj=tm)
+    assert res["status"] == "answered"
+    assert res["message"]["sources"]
+    assert res["message"]["sources"][0]["title"] == "Dandruff (seborrheic dermatitis of the scalp)"
+
+
+def test_pipeline_unknown_text_cannot_answer_from_a_weak_clinical_guess():
+    tm = _FakeTextModel({
+        "top": [{"label": "boils", "name": "Boils", "name_ur": "پھوڑے", "probability": 0.04, "kb_title": "Boils"}],
+        "top_label": "boils",
+        "top_name": "Boils",
+        "probability": 0.04,
+        "confident": False,
+        "is_clinical": True,
+        "kb_title": "Boils",
+    })
+    res = run_pipeline(
+        "flurb the wibble",
+        text_model_obj=tm,
+        retrieve_scored_fn=lambda q: [("Boils: ...", 0.95)],
+    )
+    assert res["status"] != "answered"
+    assert res["message"]["sources"] == []
+
+
+
 def test_pipeline_clinical_text_model_with_sources_and_followups():
     tm = _FakeTextModel({
         "top": [
