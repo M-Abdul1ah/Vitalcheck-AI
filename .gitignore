@@ -238,3 +238,5 @@ paperwork/
 
 # Private session handoff notes
 .stow-notes.md
+.battery_shutdown_done
+battery_shutdown_status.txt
