@@ -146,6 +146,10 @@ EXTRA = {
         "top_label": "Closest match",
         "others_label": "Other possibilities",
         "conf": "confidence",
+        "explain_title": "Why this answer? (explainability)",
+        "explain_note": "These words influenced the model most. This is not a diagnosis.",
+        "vision_abstain": "Result withheld: {reason}.",
+        "vision_quality": "Image check: blur {blur}, skin-like pixels {skin}%.",
         "features": [
             {"icon": "⌨️", "title": "Describe it", "body": "Write your symptoms in English, Urdu or Roman Urdu."},
             {"icon": "📷", "title": "Add a photo", "body": "Our own model suggests possible matches. Photos are never stored."},
@@ -161,6 +165,10 @@ EXTRA = {
         "top_label": "سب سے قریبی مماثلت",
         "others_label": "دیگر امکانات",
         "conf": "اعتماد",
+        "explain_title": "یہ جواب کیوں آیا؟ (وضاحت)",
+        "explain_note": "ان الفاظ نے ماڈل کے نتیجے کو سب سے زیادہ متاثر کیا۔ یہ تشخیص نہیں ہے۔",
+        "vision_abstain": "نتیجہ روکا گیا: {reason}۔",
+        "vision_quality": "تصویر کی جانچ: دھندلاپن {blur}، جلد جیسے پکسل {skin}%۔",
         "features": [
             {"icon": "⌨️", "title": "بیان کریں", "body": "اپنی علامات انگریزی، اردو یا رومن اردو میں لکھیں۔"},
             {"icon": "📷", "title": "تصویر شامل کریں", "body": "ہمارا اپنا ماڈل ممکنہ مماثلتیں بتاتا ہے۔ تصاویر کبھی محفوظ نہیں ہوتیں۔"},
@@ -267,7 +275,17 @@ def render_vision(v):
     st.markdown(f"**{t['vision_title']}**")
     if not v.get("confident"):
         st.caption(t["vision_unclear"])
-    else:
+        if v.get("abstain_reason"):
+            st.caption(t["vision_abstain"].format(reason=v["abstain_reason"].replace("_", " ")))
+    quality = v.get("quality") or {}
+    if quality:
+        st.caption(
+            t["vision_quality"].format(
+                blur=quality.get("blur", "?"),
+                skin=round(float(quality.get("skin_fraction", 0)) * 100),
+            )
+        )
+    if v.get("confident"):
         st.caption(t["vision_possible"])
         key = "label_ur" if lang == "ur" else "label_en"
         for item in v["top"]:
@@ -332,8 +350,8 @@ def scroll_to_latest():
     )
 
 
-def render_text_pred(tp):
-    """Symptom analysis card: closest match with a confidence badge, then the other possibilities."""
+def render_text_pred(tp, explanation=None):
+    """Symptom analysis card: closest match, other possibilities and word-level explanation."""
     if not tp.get("confident"):
         st.markdown(f"**{t['text_model_title']}**")
         st.caption(t["text_model_unclear"])
@@ -355,6 +373,16 @@ def render_text_pred(tp):
         st.markdown(f'<div class="others"><div class="lbl" style="font-size:.74rem;color:var(--muted)">'
                     f'{html.escape(t["others_label"])}</div>{rows}</div>', unsafe_allow_html=True)
     st.caption(f"{t['text_model_title']}. {t['text_model_possible']}")
+    terms = (explanation or {}).get("terms") or []
+    if terms:
+        with st.expander(t["explain_title"]):
+            st.markdown(
+                ", ".join(
+                    f"**{html.escape(str(item['term']))}** ({round(float(item['score']), 2)})"
+                    for item in terms
+                )
+            )
+            st.caption(f"{(explanation or {}).get('method', '')}. {t['explain_note']}")
 
 
 def render_message(m):
@@ -367,7 +395,7 @@ def render_message(m):
     else:
         with st.chat_message("assistant", avatar="🩺"):
             if m.get("text_pred"):
-                render_text_pred(m["text_pred"])
+                render_text_pred(m["text_pred"], m.get("explanation"))
             st.markdown(m["content"])
             if m.get("context_used"):
                 st.caption(f"{t['context_used']} “{m['context_used']}”")

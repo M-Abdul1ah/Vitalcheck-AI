@@ -32,7 +32,13 @@ RESIZE_MODE = os.getenv("SKIN_RESIZE_MODE", "squash")       # "squash" = Resize(
 MEAN, STD = (0.485, 0.456, 0.406), (0.229, 0.224, 0.225)    # ImageNet statistics
 
 DEFAULT_CLASSES = ["akiec", "bcc", "bkl", "df", "mel", "nv", "vasc"]
-DEFAULT_POLICY = {"temperature": 1.7557951211929321, "melanoma_threshold": 0.25, "min_confidence": 0.5}
+DEFAULT_POLICY = {
+    "temperature": 1.7557951211929321,
+    "melanoma_threshold": 0.25,
+    "min_confidence": 0.5,
+    "min_margin": 0.10,     # top-1 minus top-2; a near tie is not a reliable match
+    "max_entropy": 1.70,    # flat distributions are treated as "unclear"
+}
 
 # code -> (English name, Urdu name)
 LABELS = {
@@ -74,8 +80,18 @@ def softmax(values: list[float], temperature: float = 1.0) -> list[float]:
     return [e / total for e in exps]
 
 
-def interpret(logits: list[float], classes: list[str] | None = None, policy: dict | None = None) -> dict:
-    """Turn raw model scores into the result shown to the user (pure Python, easy to test)."""
+def interpret(
+    logits: list[float],
+    classes: list[str] | None = None,
+    policy: dict | None = None,
+    quality: dict | None = None,
+) -> dict:
+    """Turn raw model scores into the result shown to the user (pure Python, easy to test).
+
+    A high score alone is not enough: a near tie, a flat distribution, a blurry
+    photo or a photo that does not look like skin all trigger abstention. Safety
+    warnings (melanoma flag) are independent of abstention.
+    """
     classes = classes or load_classes()
     policy = policy or load_policy()
     if len(logits) != len(classes):
@@ -88,10 +104,28 @@ def interpret(logits: list[float], classes: list[str] | None = None, policy: dic
         en, ur = LABELS.get(code, (code, code))
         top.append({"code": code, "label_en": en, "label_ur": ur, "probability": round(probs[i], 4)})
     mel_p = probs[classes.index("mel")] if "mel" in classes else 0.0
+    margin = probs[order[0]] - probs[order[1]] if len(order) > 1 else 1.0
+    entropy = -sum(p * math.log(p + 1e-12) for p in probs)
+    energy = policy["temperature"] * math.log(sum(math.exp(v / policy["temperature"]) for v in logits) + 1e-12)
+    reasons = []
+    if top[0]["probability"] < policy.get("min_confidence", DEFAULT_POLICY["min_confidence"]):
+        reasons.append("low_confidence")
+    if margin < policy.get("min_margin", DEFAULT_POLICY["min_margin"]):
+        reasons.append("close_call")
+    if entropy > policy.get("max_entropy", DEFAULT_POLICY["max_entropy"]):
+        reasons.append("uncertain")
+    for key, reason in (("blurry", "blurry"), ("not_skin_like", "not_skin_like")):
+        if quality and quality.get(key):
+            reasons.append(reason)
     return {
         "top": top,
-        "confident": top[0]["probability"] >= policy["min_confidence"],
+        "confident": not reasons,
+        "abstain_reason": reasons[0] if reasons else "",
         "min_confidence": policy["min_confidence"],
+        "margin": round(margin, 4),
+        "entropy": round(entropy, 4),
+        "energy": round(energy, 4),
+        "quality": quality or {},
         "mel_probability": round(mel_p, 4),
         "melanoma_flag": mel_p >= policy["melanoma_threshold"],
         "mole_advice": top[0]["code"] in MOLE_CODES or mel_p >= policy["melanoma_threshold"],
@@ -140,6 +174,37 @@ def resolve_model_path(path: Path | str | None = None) -> Path:
         raise SkinModelError(f"Could not download {MODEL_FILE} from {MODEL_REPO}: {str(e)[:200]}") from e
     finally:
         constants.HF_HUB_OFFLINE = previous
+
+
+def assess_image(jpeg: bytes) -> dict:
+    """Cheap, deterministic image checks used by the abstention layer.
+
+    Blur is the variance of a Laplacian response; skin-likeness is the fraction
+    of pixels in a conservative YCbCr skin range. These are heuristics, never
+    diagnoses: they only decide when a model output should be withheld.
+    """
+    from PIL import Image
+    import numpy as np
+
+    img = Image.open(io.BytesIO(jpeg)).convert("RGB").resize((128, 128))
+    a = np.asarray(img, dtype=np.float32)
+    r, g, b = a[:, :, 0], a[:, :, 1], a[:, :, 2]
+    gray = 0.299 * r + 0.587 * g + 0.114 * b
+    lap = (
+        -4 * gray
+        + np.roll(gray, 1, 0) + np.roll(gray, -1, 0)
+        + np.roll(gray, 1, 1) + np.roll(gray, -1, 1)
+    )
+    blur = float(lap[2:-2, 2:-2].var())
+    cb = 128.0 - 0.168736 * r - 0.331264 * g + 0.5 * b
+    cr = 128.0 + 0.5 * r - 0.418688 * g - 0.081312 * b
+    skin = float(((cb >= 77) & (cb <= 127) & (cr >= 133) & (cr <= 180)).mean())
+    return {
+        "blur": round(blur, 1),
+        "blurry": blur < 30.0,
+        "skin_fraction": round(skin, 3),
+        "not_skin_like": skin < 0.05,
+    }
 
 
 class SkinModel:
@@ -223,18 +288,34 @@ class SkinModel:
         return ((x - mean) / std).unsqueeze(0), img
 
     # ---- prediction ------------------------------------------------------------------------
+    def _tta_logits(self, x):
+        """Average logits over four harmless views of the same lesion (test-time augmentation).
+
+        Mirroring does not change dermatological meaning, but it smooths the
+        model's confidence and cuts single-view misclassifications.
+        """
+        torch = self.torch
+        views = [x]
+        if os.getenv("SKIN_TTA", "1") != "0":
+            views += [torch.flip(x, dims=[3]), torch.flip(x, dims=[2]), torch.flip(x, dims=[2, 3])]
+        with torch.no_grad():
+            scores = [self.model(v)[0] for v in views]
+        return torch.stack(scores).mean(dim=0).tolist()
+
     def logits(self, jpeg: bytes) -> list[float]:
         x, _ = self._to_tensor(jpeg)
-        with self.torch.no_grad():
-            return self.model(x)[0].tolist()
+        return self._tta_logits(x)
 
     def predict(self, jpeg: bytes, heatmap: bool = True) -> dict:
         """Return interpret(...) plus an optional Grad-CAM overlay (PNG bytes) for the top class.
-        The prediction never depends on the heatmap: if the heatmap fails, the result is still returned."""
+
+        A photo that is blurry or does not look like skin is abstained from.
+        Safety warnings stay active even when the match itself is uncertain.
+        """
         try:
             x, shown = self._to_tensor(jpeg)
-            with self.torch.no_grad():
-                result = interpret(self.model(x)[0].tolist(), self.classes, self.policy)
+            quality = assess_image(jpeg) if os.getenv("SKIN_QUALITY_GATE", "1") != "0" else {}
+            result = interpret(self._tta_logits(x), self.classes, self.policy, quality)
         except SkinModelError:
             raise
         except Exception as e:

@@ -360,11 +360,17 @@ def run_pipeline(
     # 3) Symptom classification (DermaVC-Text) + Knowledge base lookup / vector fallback
     t0 = time.perf_counter()
     text_pred: dict[str, Any] | None = None
+    explanation: dict[str, Any] | None = None
     if text_model_obj is not None and prompt:
         try:
             text_pred = text_model_obj.predict(search_text)
         except Exception:
             text_pred = None
+        if text_pred and text_pred.get("is_clinical") and hasattr(text_model_obj, "explain"):
+            try:
+                explanation = text_model_obj.explain(search_text, text_pred["top_label"])
+            except Exception:
+                explanation = None
 
     # Handle confident non-clinical routing from DermaVC-Text when no photo was attached
     if text_pred and not text_pred["is_clinical"] and text_pred.get("confident") and not photo:
@@ -585,6 +591,8 @@ def run_pipeline(
     }
     if text_pred and text_pred["is_clinical"]:
         msg["text_pred"] = text_pred
+        if explanation and explanation.get("terms"):
+            msg["explanation"] = explanation
     if context_text:
         msg["context_used"] = search_text
 

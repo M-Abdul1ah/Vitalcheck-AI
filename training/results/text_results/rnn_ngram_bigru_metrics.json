@@ -1,0 +1,125 @@
+{
+  "model": "Model R - Character 3-gram BiGRU",
+  "best_epoch": 13,
+  "val_acc": 0.9857,
+  "val_macro_f1": 0.9853,
+  "test_acc": 0.6413,
+  "test_macro_f1": 0.6113,
+  "params_M": 0.469,
+  "ms_per_query_cpu": 30.9,
+  "per_language": {
+    "en": 0.625,
+    "roman": 0.7167,
+    "ur": 0.5833
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 3.3136,
+      "val_acc": 0.1018,
+      "val_macro_f1": 0.0757
+    },
+    {
+      "epoch": 2,
+      "loss": 2.9869,
+      "val_acc": 0.2589,
+      "val_macro_f1": 0.2169
+    },
+    {
+      "epoch": 3,
+      "loss": 2.6202,
+      "val_acc": 0.425,
+      "val_macro_f1": 0.3922
+    },
+    {
+      "epoch": 4,
+      "loss": 2.1255,
+      "val_acc": 0.5643,
+      "val_macro_f1": 0.5498
+    },
+    {
+      "epoch": 5,
+      "loss": 1.55,
+      "val_acc": 0.775,
+      "val_macro_f1": 0.7669
+    },
+    {
+      "epoch": 6,
+      "loss": 1.0382,
+      "val_acc": 0.8964,
+      "val_macro_f1": 0.8949
+    },
+    {
+      "epoch": 7,
+      "loss": 0.707,
+      "val_acc": 0.925,
+      "val_macro_f1": 0.9256
+    },
+    {
+      "epoch": 8,
+      "loss": 0.5686,
+      "val_acc": 0.9679,
+      "val_macro_f1": 0.9662
+    },
+    {
+      "epoch": 9,
+      "loss": 0.4975,
+      "val_acc": 0.9768,
+      "val_macro_f1": 0.976
+    },
+    {
+      "epoch": 10,
+      "loss": 0.4666,
+      "val_acc": 0.9821,
+      "val_macro_f1": 0.9815
+    },
+    {
+      "epoch": 11,
+      "loss": 0.4472,
+      "val_acc": 0.9804,
+      "val_macro_f1": 0.9794
+    },
+    {
+      "epoch": 12,
+      "loss": 0.4394,
+      "val_acc": 0.9821,
+      "val_macro_f1": 0.9814
+    },
+    {
+      "epoch": 13,
+      "loss": 0.4279,
+      "val_acc": 0.9857,
+      "val_macro_f1": 0.9853
+    },
+    {
+      "epoch": 14,
+      "loss": 0.4226,
+      "val_acc": 0.9857,
+      "val_macro_f1": 0.9853
+    },
+    {
+      "epoch": 15,
+      "loss": 0.4187,
+      "val_acc": 0.9821,
+      "val_macro_f1": 0.9814
+    },
+    {
+      "epoch": 16,
+      "loss": 0.4135,
+      "val_acc": 0.9839,
+      "val_macro_f1": 0.9833
+    },
+    {
+      "epoch": 17,
+      "loss": 0.4107,
+      "val_acc": 0.9857,
+      "val_macro_f1": 0.9852
+    },
+    {
+      "epoch": 18,
+      "loss": 0.4081,
+      "val_acc": 0.9839,
+      "val_macro_f1": 0.9834
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "model": "Model R - Bidirectional GRU",
+  "best_epoch": 8,
+  "val_acc": 0.9786,
+  "val_macro_f1": 0.9773,
+  "test_acc": 0.6685,
+  "test_macro_f1": 0.6508,
+  "params_M": 0.514,
+  "ms_per_query_cpu": 7.7,
+  "per_language": {
+    "en": 0.6875,
+    "roman": 0.65,
+    "ur": 0.6667
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 2.9894,
+      "val_acc": 0.5768,
+      "val_macro_f1": 0.5669
+    },
+    {
+      "epoch": 2,
+      "loss": 1.2265,
+      "val_acc": 0.8839,
+      "val_macro_f1": 0.8834
+    },
+    {
+      "epoch": 3,
+      "loss": 0.1818,
+      "val_acc": 0.9661,
+      "val_macro_f1": 0.9657
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0246,
+      "val_acc": 0.975,
+      "val_macro_f1": 0.9736
+    },
+    {
+      "epoch": 5,
+      "loss": 0.0083,
+      "val_acc": 0.975,
+      "val_macro_f1": 0.9733
+    },
+    {
+      "epoch": 6,
+      "loss": 0.0049,
+      "val_acc": 0.9786,
+      "val_macro_f1": 0.9773
+    },
+    {
+      "epoch": 7,
+      "loss": 0.0033,
+      "val_acc": 0.9768,
+      "val_macro_f1": 0.9753
+    },
+    {
+      "epoch": 8,
+      "loss": 0.0025,
+      "val_acc": 0.9786,
+      "val_macro_f1": 0.9773
+    },
+    {
+      "epoch": 9,
+      "loss": 0.002,
+      "val_acc": 0.975,
+      "val_macro_f1": 0.9729
+    },
+    {
+      "epoch": 10,
+      "loss": 0.0016,
+      "val_acc": 0.9732,
+      "val_macro_f1": 0.9705
+    },
+    {
+      "epoch": 11,
+      "loss": 0.0013,
+      "val_acc": 0.9786,
+      "val_macro_f1": 0.9773
+    },
+    {
+      "epoch": 12,
+      "loss": 0.0012,
+      "val_acc": 0.9732,
+      "val_macro_f1": 0.9705
+    }
+  ]
+}

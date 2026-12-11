@@ -1,0 +1,5 @@
+model,params_M,GFLOPs,latency_ms,input
+DermaVC-Net (EfficientNet-B0),4.017,0.7691,35.8,1 x 3 x 224 x 224 image
+DermaVC-Text A (TF-IDF + LR),0.2641,1e-06,1.79,one symptom sentence (sparse features)
+DermaVC-Text R (char 3-gram BiGRU),0.469,0.0106,3.3,120 padded character trigrams
+DermaVC-Text C (MiniLM),117.665,0.7276,18.3,64-token symptom text
