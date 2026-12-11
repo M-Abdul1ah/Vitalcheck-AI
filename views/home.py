@@ -352,10 +352,23 @@ def scroll_to_latest():
 
 def render_text_pred(tp, explanation=None):
     """Symptom analysis card: closest match, other possibilities and word-level explanation."""
+    def show_explanation():
+        terms = (explanation or {}).get("terms") or []
+        if terms:
+            with st.expander(t["explain_title"]):
+                st.markdown(
+                    ", ".join(
+                        f"**{html.escape(str(item['term']))}** ({round(float(item['score']), 2)})"
+                        for item in terms
+                    )
+                )
+                st.caption(f"{(explanation or {}).get('method', '')}. {t['explain_note']}")
+
     if not tp.get("confident"):
         st.markdown(f"**{t['text_model_title']}**")
         st.caption(t["text_model_unclear"])
         st.caption(t["text_model_note"])
+        show_explanation()
         return
     name_key = "name_ur" if lang == "ur" else "name"
     top, others = tp["top"][0], tp["top"][1:]
@@ -373,16 +386,7 @@ def render_text_pred(tp, explanation=None):
         st.markdown(f'<div class="others"><div class="lbl" style="font-size:.74rem;color:var(--muted)">'
                     f'{html.escape(t["others_label"])}</div>{rows}</div>', unsafe_allow_html=True)
     st.caption(f"{t['text_model_title']}. {t['text_model_possible']}")
-    terms = (explanation or {}).get("terms") or []
-    if terms:
-        with st.expander(t["explain_title"]):
-            st.markdown(
-                ", ".join(
-                    f"**{html.escape(str(item['term']))}** ({round(float(item['score']), 2)})"
-                    for item in terms
-                )
-            )
-            st.caption(f"{(explanation or {}).get('method', '')}. {t['explain_note']}")
+    show_explanation()
 
 
 def render_message(m):
