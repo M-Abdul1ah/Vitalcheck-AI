@@ -142,6 +142,8 @@ def main() -> None:
         model.train()
         running = 0.0
         for x, y in train_loader:
+            x = x.to(device)
+            y = y.to(device)
             optimizer.zero_grad()
             loss = criterion(model(x), y)
             loss.backward()
