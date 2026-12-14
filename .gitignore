@@ -247,3 +247,5 @@ data/vision_v2/
 training/splits_v2/
 docs/SYSTEM_AUDIT.md
 colab_exports/
+training/results/vision_v2_metrics.json
+training/results/final_policy_v2.json
