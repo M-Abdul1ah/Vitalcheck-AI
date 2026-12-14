@@ -28,7 +28,7 @@ temperature capped at `4.0`. The old HAM10000-only model (0.821 accuracy,
 ```
 D:\Vitalcheck-AI\venv\Scripts\python.exe scripts\finalize_vision_v2.py --from D:\Vitalcheck-AI\colab_exports
 ```
-By default this only copies the checkpoint and prints the REAL metrics. The active model/policy is NOT replaced. Promotion requires the explicit `--activate` flag after the new result is checked to beat the old baseline.
+By default this only copies the checkpoint and prints the REAL metrics. The active model/policy is NOT replaced. Promotion requires the explicit `--activate` flag, and the script now refuses activation automatically unless `test_acc > 0.821` **and** `melanoma_auc > 0.968`.
 
 Then: update the paper tables with the REAL metrics → rebuild DOCX/PDF and verify →
 run the full suite → sync `deploy/space/` → commit/push both branches → reboot
@@ -36,7 +36,7 @@ Streamlit → live QA.
 
 ## 3. Extra testing checklist
 
-1. Run the full suite twice; expect **474 passed / 20 warnings**.
+1. Run the full suite twice; expect **476 passed / 20 warnings**.
 2. Model-load smoke: `torch.load(..., weights_only=True)` and 7-class head `(7, 1280)`.
 3. Calibration ECE before and after temperature scaling.
 4. Per-class recall, especially melanoma.

@@ -33,6 +33,19 @@ ACTIVE_MODEL = ROOT / "models" / "C_effnet_finetune_seed7.pt"
 ACTIVE_POLICY = ROOT / "training" / "results" / "final_policy.json"
 DEPLOY_MODEL = ROOT / "deploy" / "space" / "models" / "C_effnet_finetune_seed7.pt"
 
+BASELINE_TEST_ACC = 0.821
+BASELINE_MELANOMA_AUC = 0.968
+
+
+def beats_baseline(metrics: dict) -> bool:
+    """True only when the exported v2 model beats both active-vision metrics."""
+    try:
+        acc = float(metrics["test_acc"])
+        auc = float(metrics["melanoma_auc"])
+    except (KeyError, TypeError, ValueError):
+        return False
+    return acc > BASELINE_TEST_ACC and auc > BASELINE_MELANOMA_AUC
+
 
 def main() -> int:
     ap = argparse.ArgumentParser()
@@ -56,6 +69,14 @@ def main() -> int:
     metrics = json.loads(DEST["metrics"].read_text(encoding="utf-8"))
     print("REAL metrics from Colab:")
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
+
+    if args.activate and not beats_baseline(metrics):
+        print("REFUSED: v2 does not beat the active baseline, so nothing was activated.")
+        print(
+            f"Need test_acc > {BASELINE_TEST_ACC} and melanoma_auc > {BASELINE_MELANOMA_AUC}. "
+            f"Got {metrics.get('test_acc')} and {metrics.get('melanoma_auc')}."
+        )
+        return 2
 
     if args.activate:
         for src, dest in ((DEST["model"], ACTIVE_MODEL), (DEST["policy"], ACTIVE_POLICY)):
