@@ -11,11 +11,18 @@ OUT = Path("data/vision_raw")
 OUT.mkdir(parents=True, exist_ok=True)
 
 FILES = [
+    "train-00000-of-00024.parquet",
     "train-00002-of-00024.parquet",
     "train-00003-of-00024.parquet",
     "train-00004-of-00024.parquet",
+    "train-00005-of-00024.parquet",
+    "train-00006-of-00024.parquet",
+    "train-00007-of-00024.parquet",
+    "train-00008-of-00024.parquet",
     "train-00009-of-00024.parquet",
     "train-00017-of-00024.parquet",
+    "train-00021-of-00024.parquet",
+    "train-00022-of-00024.parquet",
     "train-00023-of-00024.parquet",
     "validation-00000-of-00003.parquet",
     "validation-00002-of-00003.parquet",

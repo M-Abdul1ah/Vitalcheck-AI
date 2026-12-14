@@ -91,6 +91,14 @@ def main() -> None:
             writer.writerows(rows)
         counts = {dx: sum(1 for r in rows if r["dx"] == dx) for dx in sorted(buckets)}
         print(f"{split}: {len(rows)} images {counts}", flush=True)
+        missing = [dx for dx, n in counts.items() if n == 0]
+        if split == "train" and (missing or len(rows) < 5000):
+            raise SystemExit(
+                f"INCOMPLETE TRAIN DATA: {len(rows)} images, missing classes {missing}. "
+                "The parquet download skipped shards. Re-run scripts/download_vision_shards_v2.py "
+                "until all 17 shards are present, then re-run this prepare script. "
+                "Refusing to train on incomplete data."
+            )
 
 
 if __name__ == "__main__":
