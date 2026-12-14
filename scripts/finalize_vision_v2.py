@@ -37,7 +37,7 @@ DEPLOY_MODEL = ROOT / "deploy" / "space" / "models" / "C_effnet_finetune_seed7.p
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--from", dest="src", required=True, help="folder containing the 3 Colab exports")
-    ap.add_argument("--no-activate", action="store_true", help="copy artifacts but keep the old active model/policy")
+    ap.add_argument("--activate", action="store_true", help="promote the new model/policy after you have checked the real metrics")
     args = ap.parse_args()
 
     src_dir = Path(args.src).expanduser().resolve()
@@ -57,7 +57,7 @@ def main() -> int:
     print("REAL metrics from Colab:")
     print(json.dumps(metrics, indent=2, ensure_ascii=False))
 
-    if not args.no_activate:
+    if args.activate:
         for src, dest in ((DEST["model"], ACTIVE_MODEL), (DEST["policy"], ACTIVE_POLICY)):
             if dest.exists():
                 backup = dest.with_suffix(dest.suffix + ".v1.bak")

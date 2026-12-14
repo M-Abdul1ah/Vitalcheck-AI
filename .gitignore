@@ -240,3 +240,9 @@ paperwork/
 .stow-notes.md
 .battery_shutdown_done
 battery_shutdown_status.txt
+
+# Large local vision data and untracked audit notes
+data/vision_raw/
+data/vision_v2/
+training/splits_v2/
+docs/SYSTEM_AUDIT.md
