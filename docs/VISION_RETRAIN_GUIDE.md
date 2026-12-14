@@ -1,5 +1,7 @@
 # Vision v2 retraining — morning handoff
 
+Vision v2 is an extension of the existing DermaVC-Net model, **not a separate model**. It keeps the same seven classes, label order, calibration policy, app interface and deploy path. A verified checkpoint replaces the current one in place only if it beats the baseline.
+
 ## 1. Run the GPU training (you, in your own Colab)
 
 1. Open `notebooks/vision_retrain_colab.ipynb` in Google Colab.
