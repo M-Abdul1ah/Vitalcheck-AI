@@ -9,7 +9,7 @@ It gives general information about skin concerns and always sends serious cases 
 
 ---
 
-## Status (2 December 2026)
+## Status (14 December 2026)
 
 | Built and working | Planned (later / optional) |
 |---|---|
@@ -24,6 +24,10 @@ It gives general information about skin concerns and always sends serious cases 
 | Clean pure-Python pipeline (`src/pipeline.py`) + 40-query end-to-end eval (`scripts/run_eval.py`) | |
 | Workflow tab (live animated agent trace), photo cleanup (never stored), PDF health report (Urdu & English) | |
 | Input length and rate limits, feedback form, CI with `pytest` and `gitleaks` | |
+| Explainability layer: ranked words for text (linear coefficients, attention rollout, occlusion) and Grad-CAM heatmap for photos | |
+| Transformer Model C v2 (117.7M params, 0.9402 locked test) and three BiGRU baselines compared; TF-IDF Model A stays production at 0.9946 | |
+| Vision v2 extension pipeline (HAM10000 + MSLDv2.0, 17 shards, Colab GPU) implemented and guarded; both exports rejected because the merged split is not comparable, so the 0.821 / 0.968 baseline stays active | Clean, comparable held-out dermoscopy dataset before any v2 promotion |
+| Final submission set: IEEE paper (12 pages, Tables I-V), 3-slide deck, updated architecture diagrams, 476 pytest tests | |
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
@@ -43,15 +47,15 @@ The token is read from the environment and is never written to the repo.
 ## How it works
 
 ```text
-message -> emergency gate -> small-talk / vague check -> photo analysis (DermaVC-Net)
-        -> symptom classifier (DermaVC-Text) -> sourced KB / ChromaDB fallback
-        -> grounded answer + follow-up questions -> output check -> answer + sources + photo card -> PDF
+message -> emergency gate -> intent / off-topic guard -> photo analysis (DermaVC-Net + quality/TTA/abstention)
+        -> symptom classifier (DermaVC-Text) + explainability -> sourced KB / ChromaDB fallback
+        -> grounded answer + ranked evidence + follow-up questions -> output check -> answer + sources + photo card -> PDF
 ```
 
 1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows an urgent warning (Rescue 1122 for physical emergencies). Self-harm instead gets a calm, non-judgemental message asking the user to talk to someone they trust and contact a local crisis line or emergency services now. No crisis-line number is hardcoded: set `CRISIS_LINE` in the environment (or `.env`) to the number you want shown.
 2. **Small-talk and vague check:** a greeting gets a friendly reply. A message that is too vague gets a request for details.
-3. **Photo analysis:** our own EfficientNet-B0 model (DermaVC-Net) returns the top 3 possible matches with calibrated confidence. Below 50% confidence it says "unclear, please see a doctor". A melanoma probability of 25% or more triggers a warning. A Grad-CAM heatmap shows where the model looked. The photo is never written to disk.
-4. **Symptom classification & knowledge base:** `DermaVC-Text` classifies English, Urdu, and Roman Urdu descriptions across 28 labels (24 clinical conditions + 4 non-clinical intents) and maps clinical predictions directly to sourced NHS/DermNet knowledge-base entries (`data/kb_sources.csv`), with ChromaDB multilingual vector search as fallback.
+3. **Photo analysis:** our own EfficientNet-B0 model (DermaVC-Net) returns the top 3 possible matches with calibrated confidence. A four-view TTA pass stabilises the prediction; a blur/skin-fraction check can abstain with a visible reason. Below 50% confidence it says "unclear, please see a doctor". A melanoma probability of 25% or more triggers a warning, and a Grad-CAM heatmap shows where the model looked. The photo is never written to disk.
+4. **Symptom classification & knowledge base:** `DermaVC-Text` classifies English, Urdu, and Roman Urdu descriptions across 28 labels (24 clinical conditions + 4 non-clinical intents) and maps clinical predictions directly to sourced NHS/DermNet knowledge-base entries (`data/kb_sources.csv`), with ChromaDB multilingual vector search as fallback. An explainability layer shows the ranked words that influenced the answer (linear coefficients for TF-IDF, attention rollout for the transformer, occlusion for the BiGRU); these are evidence only and never change the safety gate.
 5. **Answer & follow-up questions:** built strictly from the matched knowledge-base entries alongside clarifying follow-up questions (`src/followup.py`). A mole-type photo result adds the ABCDE mole advice.
 6. **Output check:** fixed rules block medicine names, doses and definite-diagnosis wording and add a doctor reminder.
 
@@ -59,8 +63,8 @@ message -> emergency gate -> small-talk / vague check -> photo analysis (DermaVC
 
 | Model | Job | Status |
 |---|---|---|
-| **DermaVC-Net** | Skin photo to 7 lesion classes | Trained and integrated. Test accuracy 0.821 ± 0.009, macro F1 0.742 ± 0.014, AUC 0.968 (3 seeds). See `docs/MODEL_CARD.md` |
-| **DermaVC-Text** | Symptom text (English, Urdu, Roman Urdu) to 28 classes | Trained and integrated. Locked test accuracy 0.995 (Model A TF-IDF) / 0.902 (Model C MiniLM); 40-query eval Top-1 0.975, Top-3 1.000. |
+| **DermaVC-Net** | Skin photo to 7 lesion classes | Trained and integrated. Test accuracy 0.821 ± 0.009, macro F1 0.742 ± 0.014, AUC 0.968 (3 seeds); 4.017M parameters and 0.769 GFLOPs. See `docs/MODEL_CARD.md` |
+| **DermaVC-Text** | Symptom text (English, Urdu, Roman Urdu) to 28 classes | Trained and integrated. TF-IDF Model A is production (locked test 0.9946, 0.264M params); transformer C v2 reaches 0.9402 (117.7M params), and BiGRU baselines reach 0.587-0.669. 40-query eval Top-1 0.975, Top-3 1.000. |
 
 ## Tech stack (free)
 
@@ -112,18 +116,25 @@ src/text_model.py           DermaVC-Text: load, predict (28 classes, 3 languages
 src/report_gen.py           PDF report
 src/trace.py, workflow_ui.py   Workflow tab
 src/limits.py               input length and rate limits
+src/explainability.py       ranked text evidence and Grad-CAM support
 data/dermatology_kb.txt     knowledge base
 training/                   DermaVC-Net results, splits, class files (9 runs)
-docs/                       roadmap, model card, training plan, architecture review
-scripts/                    model check script and learning demos
+docs/                       roadmap, model card, training plan, architecture review, vision v2 guide
+notebooks/                  vision_retrain_colab.ipynb for GPU retraining
+scripts/                    model check, training/evaluation, complexity and Colab data-prep scripts
 tests/                      pytest tests
 ```
 
 ## Team
 
+Supervised by Saba Ramzan, Department of Computer Science, University of Lahore.
+
 | Member | Role |
 |---|---|
 | M. Abdullah Nawaz | Team lead, ML engineer: architecture, DermaVC-Net, integration, evaluation |
+| Muhammad Yousaf | Co-author |
+| Izhan Malik | Co-author |
+| Abdul Rehman | Co-author |
 
 
 ## Known limits
