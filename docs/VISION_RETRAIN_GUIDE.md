@@ -18,10 +18,13 @@ Vision v2 is an extension of the existing DermaVC-Net model, **not a separate mo
 
 I will NOT log into your Google account or handle browser credentials.
 
-**Important:** the first GPU export is REJECTED. It used only 10 shards, produced
-4,512 training images, and measured `test_acc 0.5135`, `melanoma_auc 0.511`,
-temperature capped at `4.0`. The old HAM10000-only model (0.821 accuracy,
-0.968 AUC) stays in production until a complete rerun beats it.
+**Important:** both GPU exports are REJECTED. The first used 10 shards (4,512
+training images; `test_acc 0.5135`, `melanoma_auc 0.511`, temperature `4.0`).
+The second used all 17 shards (5,925 training images; `test_acc 0.5357`,
+`melanoma_auc 0.4998`, temperature `2.6`). The already-deployed model itself
+scores only `0.5634` / `0.4859` on that merged split, so it is not comparable
+to the original held-out HAM10000 test. The old model (0.821 accuracy,
+0.968 AUC) stays in production.
 
 ## 2. Finalize after the new exports arrive
 
