@@ -16,3 +16,8 @@ def test_evidence_badge_is_wired_into_answer_card():
     assert "evidence_strength" in SRC
     assert '"evidence"' in SRC
     assert "render_answer_strip" in SRC
+
+
+def test_model_badge_is_wired_into_answer_card():
+    assert "model_badge" in SRC
+    assert '"model_used"' in SRC
