@@ -9,7 +9,7 @@ It gives general information about skin concerns and always sends serious cases 
 
 ---
 
-## Status (14 December 2026)
+## Status (17 December 2026)
 
 | Built and working | Planned (later / optional) |
 |---|---|
@@ -25,9 +25,10 @@ It gives general information about skin concerns and always sends serious cases 
 | Workflow tab (live animated agent trace), photo cleanup (never stored), PDF health report (Urdu & English) | |
 | Input length and rate limits, feedback form, CI with `pytest` and `gitleaks` | |
 | Explainability layer: ranked words for text (linear coefficients, attention rollout, occlusion) and Grad-CAM heatmap for photos | |
+| Answer card: ranked-word summary with strength bar, evidence badge, model badge and four-step pipeline strip (display-only) | |
 | Transformer Model C v2 (117.7M params, 0.9402 locked test) and three BiGRU baselines compared; TF-IDF Model A stays production at 0.9946 | |
 | Vision v2 extension pipeline (HAM10000 + MSLDv2.0, 17 shards, Colab GPU) implemented and guarded; both exports rejected because the merged split is not comparable, so the 0.821 / 0.968 baseline stays active | Clean, comparable held-out dermoscopy dataset before any v2 promotion |
-| Final submission set: IEEE paper (12 pages, Tables I-V), 3-slide deck, updated architecture diagrams, 476 pytest tests | |
+| Final submission set: IEEE paper (12 pages, Tables I-V), 4-slide deck (Problem, System Architecture, Model & Evidence Flow, Conclusion), updated architecture diagrams, 484 pytest tests | |
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
@@ -49,7 +50,7 @@ The token is read from the environment and is never written to the repo.
 ```text
 message -> emergency gate -> intent / off-topic guard -> photo analysis (DermaVC-Net + quality/TTA/abstention)
         -> symptom classifier (DermaVC-Text) + explainability -> sourced KB / ChromaDB fallback
-        -> grounded answer + ranked evidence + follow-up questions -> output check -> answer + sources + photo card -> PDF
+        -> grounded answer + ranked evidence + follow-up questions -> output check -> answer card + sources + PDF
 ```
 
 1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows an urgent warning (Rescue 1122 for physical emergencies). Self-harm instead gets a calm, non-judgemental message asking the user to talk to someone they trust and contact a local crisis line or emergency services now. No crisis-line number is hardcoded: set `CRISIS_LINE` in the environment (or `.env`) to the number you want shown.
@@ -117,6 +118,7 @@ src/report_gen.py           PDF report
 src/trace.py, workflow_ui.py   Workflow tab
 src/limits.py               input length and rate limits
 src/explainability.py       ranked text evidence and Grad-CAM support
+src/presentation.py         answer-card badges, evidence strength and four-step strip
 data/dermatology_kb.txt     knowledge base
 training/                   DermaVC-Net results, splits, class files (9 runs)
 docs/                       roadmap, model card, training plan, architecture review, vision v2 guide
