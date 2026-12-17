@@ -45,3 +45,12 @@ def test_demo_query_buttons_include_off_topic_and_emergency_examples():
     assert "I have severe chest pain and cannot breathe" in SRC
     assert "فرانس کا دارالحکومت کیا ہے؟" in SRC
     assert "میرے سینے میں شدید درد ہے اور سانس نہیں آ رہی" in SRC
+
+
+def test_followup_hint_bandit_is_wired_into_answer_card():
+    assert "from src.bandit import" in SRC
+    assert "bandit_choose" in SRC
+    assert "bandit_reward" in SRC
+    assert "HINT_INDEX" in SRC
+    assert '"hint_title"' in SRC
+    assert '"hint_helpful"' in SRC

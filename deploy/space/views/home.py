@@ -13,6 +13,7 @@ from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
 from src.presentation import evidence_strength, explanation_terms, model_badge, model_compare, urgency_level, workflow_steps
+from src.bandit import HINT_INDEX, bandit_choose, bandit_reward, new_bandit_state
 
 
 # ----------------------------------------------------------------------------
@@ -163,6 +164,9 @@ EXTRA = {
         "model_compare_title": "Compare our models",
         "production_why": "Why Model A is used",
         "model_compare_note": "Same locked human test set; display only.",
+        "hint_title": "Suggested question to ask next",
+        "hint_helpful": "This hint helped",
+        "hint_saved": "Thanks — your feedback helps later answers.",
         "pipeline": "Pipeline",
         "urgency": "Urgency: {level}",
         "level_emergency": "Emergency",
@@ -202,6 +206,9 @@ EXTRA = {
         "model_compare_title": "ہمارے ماڈلز کا موازنہ",
         "production_why": "ماڈل A کیوں استعمال ہوتا ہے",
         "model_compare_note": "یہی بند انسانی ٹیسٹ سیٹ؛ صرف نمائش کے لیے۔",
+        "hint_title": "اگلا تجویز کردہ سوال",
+        "hint_helpful": "یہ سوال مفید تھا",
+        "hint_saved": "شکریہ — آپ کی رائے بعد کے جوابات کو بہتر بناتی ہے۔",
         "pipeline": "پائپ لائن",
         "urgency": "فورییت: {level}",
         "level_emergency": "ہنگامی",
@@ -289,6 +296,13 @@ def set_pending(text):
 
 def clear_chat():
     st.session_state.messages = []
+
+
+def bandit_state():
+    """Session-scoped bandit counts; no clinical behavior depends on this state."""
+    if "bandit_state" not in st.session_state:
+        st.session_state.bandit_state = new_bandit_state()
+    return st.session_state.bandit_state
 
 
 # ----------------------------------------------------------------------------
@@ -497,8 +511,23 @@ def render_message(m):
                 st.caption(t["photo_pending"])
             if m.get("followups"):
                 st.markdown(f"**{t['followup_title']}**")
-                for q in m["followups"]:
-                    st.markdown(f"- {q}")
+                choice = st.session_state.get("bandit_choice")
+                hint_index = HINT_INDEX.get(choice, -1)
+                for i, q in enumerate(m["followups"]):
+                    if m is st.session_state.messages[-1] and i == hint_index:
+                        st.caption(t["hint_title"])
+                        st.markdown(f"- **{q}**")
+                        if st.session_state.get("bandit_rewarded"):
+                            st.caption(t["hint_saved"])
+                        elif st.button(
+                            t["hint_helpful"],
+                            key=f"hint_{i}_{st.session_state.get('hint_n', 0)}",
+                        ):
+                            bandit_reward(bandit_state(), choice, 1.0)
+                            st.session_state.bandit_rewarded = True
+                            st.rerun()
+                    else:
+                        st.markdown(f"- {q}")
             render_sources(m.get("sources"))
 
 
@@ -544,6 +573,9 @@ def handle(prompt, photo=None):
     )
     st.session_state.last_trace = res["trace"]
     st.session_state.messages.append(res["message"])
+    st.session_state.hint_n = st.session_state.get("hint_n", 0) + 1
+    st.session_state.bandit_choice = bandit_choose(bandit_state())
+    st.session_state.bandit_rewarded = False
     render_message(res["message"])
 
 
