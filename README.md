@@ -25,10 +25,10 @@ It gives general information about skin concerns and always sends serious cases 
 | Workflow tab (live animated agent trace), photo cleanup (never stored), PDF health report (Urdu & English) | |
 | Input length and rate limits, feedback form, CI with `pytest` and `gitleaks` | |
 | Explainability layer: ranked words for text (linear coefficients, attention rollout, occlusion) and Grad-CAM heatmap for photos | |
-| Answer card: ranked-word summary with strength bar, evidence badge, model badge and four-step pipeline strip (display-only) | |
+| Answer card: ranked-word summary with strength bar, urgency/evidence/model badges, model-compare panel, demo buttons, four-step strip and a display-only follow-up hint bandit | |
 | Transformer Model C v2 (117.7M params, 0.9402 locked test) and three BiGRU baselines compared; TF-IDF Model A stays production at 0.9946 | |
 | Vision v2 extension pipeline (HAM10000 + MSLDv2.0, 17 shards, Colab GPU) implemented and guarded; both exports rejected because the merged split is not comparable, so the 0.821 / 0.968 baseline stays active | Clean, comparable held-out dermoscopy dataset before any v2 promotion |
-| Final submission set: IEEE paper (12 pages, Tables I-V), 4-slide deck (Problem, System Architecture, Model & Evidence Flow, Conclusion), updated architecture diagrams, 484 pytest tests | |
+| Final submission set: IEEE paper (12 pages, Tables I-V), 4-slide deck (Problem, System Architecture, Model & Evidence Flow, Conclusion), updated architecture diagrams, 498 pytest tests | |
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
