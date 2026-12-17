@@ -49,6 +49,27 @@ def model_badge(msg: dict[str, Any]) -> str:
     return "Rules + knowledge base"
 
 
+def urgency_level(msg: dict[str, Any]) -> str:
+    """Return a display-only urgency label: emergency, doctor_soon, self_care or info."""
+    content = str(msg.get("content") or "")
+    if msg.get("kind") == "alert" or "Rescue 1122" in content or "crisis line" in content.lower():
+        return "emergency"
+    vision = msg.get("vision") or {}
+    if vision.get("melanoma_flag"):
+        return "doctor_soon"
+    text_pred = msg.get("text_pred") or {}
+    if text_pred:
+        try:
+            confidence = float(text_pred.get("probability", 0.0))
+        except (TypeError, ValueError):
+            confidence = 0.0
+        if confidence < 0.5:
+            return "doctor_soon"
+    if msg.get("kind") == "info" or not (msg.get("sources") or []):
+        return "info"
+    return "self_care"
+
+
 def workflow_steps(msg: dict[str, Any]) -> list[dict[str, str]]:
     """Summarize the existing pipeline result as four display steps."""
     vision = msg.get("vision") or {}

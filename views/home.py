@@ -12,7 +12,7 @@ from src import skin_model
 from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
-from src.presentation import evidence_strength, explanation_terms, model_badge, workflow_steps
+from src.presentation import evidence_strength, explanation_terms, model_badge, urgency_level, workflow_steps
 
 
 # ----------------------------------------------------------------------------
@@ -157,6 +157,11 @@ EXTRA = {
         "level_weak": "weak",
         "model_used": "Model: {name}",
         "pipeline": "Pipeline",
+        "urgency": "Urgency: {level}",
+        "level_emergency": "Emergency",
+        "level_doctor_soon": "See doctor soon",
+        "level_self_care": "General guidance",
+        "level_info": "Information",
         "step_gate": "Safety gate",
         "step_model": "Model",
         "step_sources": "Sources",
@@ -423,10 +428,14 @@ def render_text_pred(tp, explanation=None):
 def render_answer_strip(m):
     """Badge row summarizing evidence strength and model used for the answer."""
     level = evidence_strength(m)
+    urgency = urgency_level(m)
+    urgency_bg = "#FBECED" if urgency == "emergency" else "#FCF2DE" if urgency == "doctor_soon" else "#E5F2F2"
+    urgency_label = html.escape(t["urgency"].format(level=html.escape(t[f"level_{urgency}"])))
     evidence_label = html.escape(t["evidence"].format(level=html.escape(t[f"level_{level}"])))
     model_label = html.escape(t["model_used"].format(name=model_badge(m)))
     st.markdown(
         '<div style="margin:.35rem 0;display:flex;gap:.4rem;flex-wrap:wrap">'
+        f'<span style="background:{urgency_bg};color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{urgency_label}</span>'
         f'<span style="background:#E5F2F2;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{evidence_label}</span>'
         f'<span style="background:#FCF2DE;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{model_label}</span>'
         '</div>',

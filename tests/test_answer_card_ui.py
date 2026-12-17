@@ -26,3 +26,9 @@ def test_model_badge_is_wired_into_answer_card():
 def test_pipeline_strip_is_wired_into_answer_card():
     assert "workflow_steps" in SRC
     assert '"pipeline"' in SRC
+
+
+def test_urgency_chip_is_wired_into_answer_card():
+    assert "urgency_level" in SRC
+    assert '"urgency"' in SRC
+    assert '"level_emergency"' in SRC

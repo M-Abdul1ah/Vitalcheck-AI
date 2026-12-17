@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.presentation import evidence_strength, explanation_terms, model_badge, workflow_steps
+from src.presentation import evidence_strength, explanation_terms, model_badge, urgency_level, workflow_steps
 
 
 def test_explanation_terms_returns_top_three_ranked():
@@ -61,3 +61,22 @@ def test_workflow_steps_reports_four_pipeline_stages():
     assert steps[1]["status"] == "USED"
     assert steps[2]["status"] == "1"
     assert steps[3]["status"] == "READY"
+
+
+def test_urgency_level_marks_emergency_alert():
+    msg = {"kind": "alert", "content": "Call Rescue 1122 now."}
+    assert urgency_level(msg) == "emergency"
+
+
+def test_urgency_level_marks_melanoma_or_low_confidence_as_doctor_soon():
+    assert urgency_level({"vision": {"melanoma_flag": True}}) == "doctor_soon"
+    assert urgency_level({"text_pred": {"probability": 0.3}}) == "doctor_soon"
+
+
+def test_urgency_level_marks_grounded_answer_as_self_care():
+    msg = {"content": "General information only.", "text_pred": {"probability": 0.8}, "sources": [{"title": "Eczema"}]}
+    assert urgency_level(msg) == "self_care"
+
+
+def test_urgency_level_marks_non_clinical_turn_as_info():
+    assert urgency_level({"kind": "info", "content": "I can only help with skin questions."}) == "info"
