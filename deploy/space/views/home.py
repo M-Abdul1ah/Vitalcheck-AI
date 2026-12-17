@@ -12,7 +12,7 @@ from src import skin_model
 from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
-from src.presentation import evidence_strength, explanation_terms, model_badge, workflow_steps
+from src.presentation import evidence_strength, explanation_terms, model_badge, model_compare, urgency_level, workflow_steps
 
 
 # ----------------------------------------------------------------------------
@@ -28,6 +28,8 @@ TEXT = {
             "Itchy red scaly patches on my elbows",
             "A round ring-shaped rash that keeps spreading",
             "Painful pimples and blackheads on my face",
+            "What is the capital of France?",
+            "I have severe chest pain and cannot breathe",
         ],
         "sources": "Knowledge base matches",
         "how_title": "How it works",
@@ -86,6 +88,8 @@ TEXT = {
             "میری کہنیوں پر خارش اور سرخ خشک دھبے ہیں",
             "جلد پر گول دائرے جیسا خارش والا نشان پھیل رہا ہے",
             "چہرے پر تکلیف دہ دانے اور بلیک ہیڈز ہیں",
+            "فرانس کا دارالحکومت کیا ہے؟",
+            "میرے سینے میں شدید درد ہے اور سانس نہیں آ رہی",
         ],
         "sources": "علمی ذخیرے سے ملتی جلتی معلومات",
         "how_title": "یہ کیسے کام کرتا ہے",
@@ -156,7 +160,15 @@ EXTRA = {
         "level_moderate": "moderate",
         "level_weak": "weak",
         "model_used": "Model: {name}",
+        "model_compare_title": "Compare our models",
+        "production_why": "Why Model A is used",
+        "model_compare_note": "Same locked human test set; display only.",
         "pipeline": "Pipeline",
+        "urgency": "Urgency: {level}",
+        "level_emergency": "Emergency",
+        "level_doctor_soon": "See doctor soon",
+        "level_self_care": "General guidance",
+        "level_info": "Information",
         "step_gate": "Safety gate",
         "step_model": "Model",
         "step_sources": "Sources",
@@ -187,7 +199,15 @@ EXTRA = {
         "level_moderate": "درمیانہ",
         "level_weak": "کمزور",
         "model_used": "ماڈل: {name}",
+        "model_compare_title": "ہمارے ماڈلز کا موازنہ",
+        "production_why": "ماڈل A کیوں استعمال ہوتا ہے",
+        "model_compare_note": "یہی بند انسانی ٹیسٹ سیٹ؛ صرف نمائش کے لیے۔",
         "pipeline": "پائپ لائن",
+        "urgency": "فورییت: {level}",
+        "level_emergency": "ہنگامی",
+        "level_doctor_soon": "جلد ڈاکٹر سے ملیں",
+        "level_self_care": "عمومی رہنمائی",
+        "level_info": "معلومات",
         "step_gate": "حفاظتی جانچ",
         "step_model": "ماڈل",
         "step_sources": "ماخذ",
@@ -423,10 +443,14 @@ def render_text_pred(tp, explanation=None):
 def render_answer_strip(m):
     """Badge row summarizing evidence strength and model used for the answer."""
     level = evidence_strength(m)
+    urgency = urgency_level(m)
+    urgency_bg = "#FBECED" if urgency == "emergency" else "#FCF2DE" if urgency == "doctor_soon" else "#E5F2F2"
+    urgency_label = html.escape(t["urgency"].format(level=html.escape(t[f"level_{urgency}"])))
     evidence_label = html.escape(t["evidence"].format(level=html.escape(t[f"level_{level}"])))
     model_label = html.escape(t["model_used"].format(name=model_badge(m)))
     st.markdown(
         '<div style="margin:.35rem 0;display:flex;gap:.4rem;flex-wrap:wrap">'
+        f'<span style="background:{urgency_bg};color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{urgency_label}</span>'
         f'<span style="background:#E5F2F2;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{evidence_label}</span>'
         f'<span style="background:#FCF2DE;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{model_label}</span>'
         '</div>',
@@ -443,6 +467,13 @@ def render_answer_strip(m):
         f'{chips}</div>',
         unsafe_allow_html=True,
     )
+    with st.expander(t["model_compare_title"]):
+        st.caption(t["production_why"])
+        for row in model_compare(m):
+            st.markdown(
+                f"**{row['name']}** — {row['metric']} · {row['params']} · {row['status']}  \n{row['reason']}"
+            )
+        st.caption(t["model_compare_note"])
 
 
 def render_message(m):

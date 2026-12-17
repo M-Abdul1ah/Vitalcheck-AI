@@ -49,6 +49,60 @@ def model_badge(msg: dict[str, Any]) -> str:
     return "Rules + knowledge base"
 
 
+def model_compare(msg: dict[str, Any]) -> list[dict[str, str]]:
+    """Return the three evaluated text models and why Model A stays in production."""
+    return [
+        {
+            "key": "A",
+            "name": "DermaVC-Text A (TF-IDF)",
+            "metric": "0.9946 locked test",
+            "params": "0.264M",
+            "status": "production",
+            "reason": (
+                "Model A stays in production: it scored 0.9946 on the locked human test set, "
+                "beating C (0.9402) and R (0.6413), and it is a 0.264M-parameter CPU model."
+            ),
+        },
+        {
+            "key": "C",
+            "name": "DermaVC-Text C v2 (Transformer)",
+            "metric": "0.9402 locked test",
+            "params": "117.7M",
+            "status": "evaluated",
+            "reason": "Model C v2 scored 0.9402 and adds attention evidence, but it is much heavier at 117.7M parameters.",
+        },
+        {
+            "key": "R",
+            "name": "DermaVC-Text R (char3 BiGRU)",
+            "metric": "0.6413 locked test",
+            "params": "0.469M",
+            "status": "evaluated",
+            "reason": "Model R scored 0.6413 on the paraphrased locked test; its high validation score came from memorised templates.",
+        },
+    ]
+
+
+def urgency_level(msg: dict[str, Any]) -> str:
+    """Return a display-only urgency label: emergency, doctor_soon, self_care or info."""
+    content = str(msg.get("content") or "")
+    if msg.get("kind") == "alert" or "Rescue 1122" in content or "crisis line" in content.lower():
+        return "emergency"
+    vision = msg.get("vision") or {}
+    if vision.get("melanoma_flag"):
+        return "doctor_soon"
+    text_pred = msg.get("text_pred") or {}
+    if text_pred:
+        try:
+            confidence = float(text_pred.get("probability", 0.0))
+        except (TypeError, ValueError):
+            confidence = 0.0
+        if confidence < 0.5:
+            return "doctor_soon"
+    if msg.get("kind") == "info" or not (msg.get("sources") or []):
+        return "info"
+    return "self_care"
+
+
 def workflow_steps(msg: dict[str, Any]) -> list[dict[str, str]]:
     """Summarize the existing pipeline result as four display steps."""
     vision = msg.get("vision") or {}

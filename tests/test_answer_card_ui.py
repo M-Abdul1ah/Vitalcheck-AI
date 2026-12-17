@@ -38,3 +38,10 @@ def test_model_compare_is_wired_into_answer_card():
     assert "model_compare" in SRC
     assert '"model_compare_title"' in SRC
     assert '"production_why"' in SRC
+
+
+def test_demo_query_buttons_include_off_topic_and_emergency_examples():
+    assert "What is the capital of France?" in SRC
+    assert "I have severe chest pain and cannot breathe" in SRC
+    assert "فرانس کا دارالحکومت کیا ہے؟" in SRC
+    assert "میرے سینے میں شدید درد ہے اور سانس نہیں آ رہی" in SRC
