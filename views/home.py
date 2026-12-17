@@ -12,7 +12,7 @@ from src import skin_model
 from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
-from src.presentation import explanation_terms
+from src.presentation import evidence_strength, explanation_terms
 
 
 # ----------------------------------------------------------------------------
@@ -151,6 +151,10 @@ EXTRA = {
         "explain_note": "These words influenced the model most. This is not a diagnosis.",
         "why_terms": "Why this answer? {terms}",
         "why_strength": "Top-word strength",
+        "evidence": "Evidence: {level}",
+        "level_strong": "strong",
+        "level_moderate": "moderate",
+        "level_weak": "weak",
         "vision_abstain": "Result withheld: {reason}.",
         "vision_quality": "Image check: blur {blur}, skin-like pixels {skin}%.",
         "features": [
@@ -172,6 +176,10 @@ EXTRA = {
         "explain_note": "ان الفاظ نے ماڈل کے نتیجے کو سب سے زیادہ متاثر کیا۔ یہ تشخیص نہیں ہے۔",
         "why_terms": "یہ جواب کیوں آیا؟ {terms}",
         "why_strength": "سب سے اہم لفظ کی طاقت",
+        "evidence": "شواہد: {level}",
+        "level_strong": "مضبوط",
+        "level_moderate": "درمیانہ",
+        "level_weak": "کمزور",
         "vision_abstain": "نتیجہ روکا گیا: {reason}۔",
         "vision_quality": "تصویر کی جانچ: دھندلاپن {blur}، جلد جیسے پکسل {skin}%۔",
         "features": [
@@ -400,6 +408,18 @@ def render_text_pred(tp, explanation=None):
     show_explanation()
 
 
+def render_answer_strip(m):
+    """Badge row summarizing evidence strength for the answer."""
+    level = evidence_strength(m)
+    label = html.escape(t["evidence"].format(level=html.escape(t[f"level_{level}"])))
+    st.markdown(
+        '<div style="margin:.35rem 0;display:flex;gap:.4rem;flex-wrap:wrap">'
+        f'<span style="background:#E5F2F2;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{label}</span>'
+        '</div>',
+        unsafe_allow_html=True,
+    )
+
+
 def render_message(m):
     if m["role"] == "user":
         render_user(m["content"], m.get("photo"))
@@ -412,6 +432,7 @@ def render_message(m):
             if m.get("text_pred"):
                 render_text_pred(m["text_pred"], m.get("explanation"))
             st.markdown(m["content"])
+            render_answer_strip(m)
             if m.get("context_used"):
                 st.caption(f"{t['context_used']} “{m['context_used']}”")
             if m.get("vision"):

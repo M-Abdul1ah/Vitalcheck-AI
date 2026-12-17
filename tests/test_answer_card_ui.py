@@ -5,7 +5,14 @@ SRC = (ROOT / "views" / "home.py").read_text(encoding="utf-8")
 
 
 def test_explanation_summary_is_wired_into_answer_card():
-    assert "from src.presentation import explanation_terms" in SRC
+    assert "from src.presentation import" in SRC
+    assert "explanation_terms" in SRC
     assert '"why_terms"' in SRC
     assert "explanation_terms(explanation" in SRC
     assert "st.progress" in SRC
+
+
+def test_evidence_badge_is_wired_into_answer_card():
+    assert "evidence_strength" in SRC
+    assert '"evidence"' in SRC
+    assert "render_answer_strip" in SRC
