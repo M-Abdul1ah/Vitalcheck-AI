@@ -12,7 +12,7 @@ from src import skin_model
 from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
-from src.presentation import evidence_strength, explanation_terms, model_badge, urgency_level, workflow_steps
+from src.presentation import evidence_strength, explanation_terms, model_badge, model_compare, urgency_level, workflow_steps
 
 
 # ----------------------------------------------------------------------------
@@ -156,6 +156,9 @@ EXTRA = {
         "level_moderate": "moderate",
         "level_weak": "weak",
         "model_used": "Model: {name}",
+        "model_compare_title": "Compare our models",
+        "production_why": "Why Model A is used",
+        "model_compare_note": "Same locked human test set; display only.",
         "pipeline": "Pipeline",
         "urgency": "Urgency: {level}",
         "level_emergency": "Emergency",
@@ -192,7 +195,15 @@ EXTRA = {
         "level_moderate": "درمیانہ",
         "level_weak": "کمزور",
         "model_used": "ماڈل: {name}",
+        "model_compare_title": "ہمارے ماڈلز کا موازنہ",
+        "production_why": "ماڈل A کیوں استعمال ہوتا ہے",
+        "model_compare_note": "یہی بند انسانی ٹیسٹ سیٹ؛ صرف نمائش کے لیے۔",
         "pipeline": "پائپ لائن",
+        "urgency": "فورییت: {level}",
+        "level_emergency": "ہنگامی",
+        "level_doctor_soon": "جلد ڈاکٹر سے ملیں",
+        "level_self_care": "عمومی رہنمائی",
+        "level_info": "معلومات",
         "step_gate": "حفاظتی جانچ",
         "step_model": "ماڈل",
         "step_sources": "ماخذ",
@@ -452,6 +463,13 @@ def render_answer_strip(m):
         f'{chips}</div>',
         unsafe_allow_html=True,
     )
+    with st.expander(t["model_compare_title"]):
+        st.caption(t["production_why"])
+        for row in model_compare(m):
+            st.markdown(
+                f"**{row['name']}** — {row['metric']} · {row['params']} · {row['status']}  \n{row['reason']}"
+            )
+        st.caption(t["model_compare_note"])
 
 
 def render_message(m):

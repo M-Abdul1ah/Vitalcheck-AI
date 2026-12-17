@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from src.presentation import evidence_strength, explanation_terms, model_badge, urgency_level, workflow_steps
+from src.presentation import evidence_strength, explanation_terms, model_badge, model_compare, urgency_level, workflow_steps
 
 
 def test_explanation_terms_returns_top_three_ranked():
@@ -74,9 +74,26 @@ def test_urgency_level_marks_melanoma_or_low_confidence_as_doctor_soon():
 
 
 def test_urgency_level_marks_grounded_answer_as_self_care():
-    msg = {"content": "General information only.", "text_pred": {"probability": 0.8}, "sources": [{"title": "Eczema"}]}
+    msg = {
+        "content": "General information only.",
+        "text_pred": {"probability": 0.8},
+        "sources": [{"title": "Eczema"}],
+    }
     assert urgency_level(msg) == "self_care"
 
 
 def test_urgency_level_marks_non_clinical_turn_as_info():
     assert urgency_level({"kind": "info", "content": "I can only help with skin questions."}) == "info"
+
+
+def test_model_compare_lists_three_text_models():
+    rows = model_compare({})
+    assert [row["key"] for row in rows] == ["A", "C", "R"]
+    assert rows[0]["status"] == "production"
+    assert "0.9946" in rows[0]["metric"]
+
+
+def test_model_compare_explains_production_choice():
+    rows = model_compare({})
+    assert "0.9946" in rows[0]["reason"]
+    assert "0.9402" in rows[1]["reason"]

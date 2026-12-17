@@ -32,3 +32,9 @@ def test_urgency_chip_is_wired_into_answer_card():
     assert "urgency_level" in SRC
     assert '"urgency"' in SRC
     assert '"level_emergency"' in SRC
+
+
+def test_model_compare_is_wired_into_answer_card():
+    assert "model_compare" in SRC
+    assert '"model_compare_title"' in SRC
+    assert '"production_why"' in SRC
