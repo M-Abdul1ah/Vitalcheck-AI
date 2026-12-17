@@ -12,7 +12,7 @@ from src import skin_model
 from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
-from src.presentation import evidence_strength, explanation_terms, model_badge
+from src.presentation import evidence_strength, explanation_terms, model_badge, workflow_steps
 
 
 # ----------------------------------------------------------------------------
@@ -156,6 +156,11 @@ EXTRA = {
         "level_moderate": "moderate",
         "level_weak": "weak",
         "model_used": "Model: {name}",
+        "pipeline": "Pipeline",
+        "step_gate": "Safety gate",
+        "step_model": "Model",
+        "step_sources": "Sources",
+        "step_output": "Output",
         "vision_abstain": "Result withheld: {reason}.",
         "vision_quality": "Image check: blur {blur}, skin-like pixels {skin}%.",
         "features": [
@@ -182,6 +187,11 @@ EXTRA = {
         "level_moderate": "درمیانہ",
         "level_weak": "کمزور",
         "model_used": "ماڈل: {name}",
+        "pipeline": "پائپ لائن",
+        "step_gate": "حفاظتی جانچ",
+        "step_model": "ماڈل",
+        "step_sources": "ماخذ",
+        "step_output": "جواب",
         "vision_abstain": "نتیجہ روکا گیا: {reason}۔",
         "vision_quality": "تصویر کی جانچ: دھندلاپن {blur}، جلد جیسے پکسل {skin}%۔",
         "features": [
@@ -420,6 +430,17 @@ def render_answer_strip(m):
         f'<span style="background:#E5F2F2;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{evidence_label}</span>'
         f'<span style="background:#FCF2DE;color:#0E2230;border-radius:999px;padding:.12rem .5rem;font-size:.72rem;font-weight:600">{model_label}</span>'
         '</div>',
+        unsafe_allow_html=True,
+    )
+    chips = "".join(
+        f'<span style="background:#F4F7F8;color:#0E2230;border-radius:6px;padding:.12rem .4rem;font-size:.7rem">'
+        f'{html.escape(t[f"step_{step['key']}"])}: <b>{html.escape(step["status"])}</b></span>'
+        for step in workflow_steps(m)
+    )
+    st.markdown(
+        '<div style="margin:.25rem 0;display:flex;gap:.3rem;flex-wrap:wrap;align-items:center">'
+        f'<span style="font-size:.7rem;color:var(--muted);font-weight:600">{html.escape(t["pipeline"])}</span>'
+        f'{chips}</div>',
         unsafe_allow_html=True,
     )
 

@@ -21,3 +21,8 @@ def test_evidence_badge_is_wired_into_answer_card():
 def test_model_badge_is_wired_into_answer_card():
     assert "model_badge" in SRC
     assert '"model_used"' in SRC
+
+
+def test_pipeline_strip_is_wired_into_answer_card():
+    assert "workflow_steps" in SRC
+    assert '"pipeline"' in SRC
