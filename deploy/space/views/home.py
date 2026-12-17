@@ -12,6 +12,7 @@ from src import skin_model
 from src import text_model
 from src.workflow_ui import render_trace
 from src import ui
+from src.presentation import explanation_terms
 
 
 # ----------------------------------------------------------------------------
@@ -148,6 +149,8 @@ EXTRA = {
         "conf": "confidence",
         "explain_title": "Why this answer? (explainability)",
         "explain_note": "These words influenced the model most. This is not a diagnosis.",
+        "why_terms": "Why this answer? {terms}",
+        "why_strength": "Top-word strength",
         "vision_abstain": "Result withheld: {reason}.",
         "vision_quality": "Image check: blur {blur}, skin-like pixels {skin}%.",
         "features": [
@@ -167,6 +170,8 @@ EXTRA = {
         "conf": "اعتماد",
         "explain_title": "یہ جواب کیوں آیا؟ (وضاحت)",
         "explain_note": "ان الفاظ نے ماڈل کے نتیجے کو سب سے زیادہ متاثر کیا۔ یہ تشخیص نہیں ہے۔",
+        "why_terms": "یہ جواب کیوں آیا؟ {terms}",
+        "why_strength": "سب سے اہم لفظ کی طاقت",
         "vision_abstain": "نتیجہ روکا گیا: {reason}۔",
         "vision_quality": "تصویر کی جانچ: دھندلاپن {blur}، جلد جیسے پکسل {skin}%۔",
         "features": [
@@ -353,16 +358,22 @@ def scroll_to_latest():
 def render_text_pred(tp, explanation=None):
     """Symptom analysis card: closest match, other possibilities and word-level explanation."""
     def show_explanation():
-        terms = (explanation or {}).get("terms") or []
-        if terms:
-            with st.expander(t["explain_title"]):
-                st.markdown(
-                    ", ".join(
-                        f"**{html.escape(str(item['term']))}** ({round(float(item['score']), 2)})"
-                        for item in terms
-                    )
+        raw_terms = (explanation or {}).get("terms") or []
+        if not raw_terms:
+            return
+        terms = explanation_terms(explanation)
+        summary = ", ".join(f"**{html.escape(term)}** ({score:.2f})" for term, score in terms)
+        st.markdown(t["why_terms"].format(terms=summary))
+        top = min(1.0, max(0.0, terms[0][1]))
+        st.progress(top, text=f"{t['why_strength']}: {round(top * 100)}%")
+        with st.expander(t["explain_title"]):
+            st.markdown(
+                ", ".join(
+                    f"**{html.escape(str(item['term']))}** ({round(float(item['score']), 2)})"
+                    for item in raw_terms
                 )
-                st.caption(f"{(explanation or {}).get('method', '')}. {t['explain_note']}")
+            )
+            st.caption(f"{(explanation or {}).get('method', '')}. {t['explain_note']}")
 
     if not tp.get("confident"):
         st.markdown(f"**{t['text_model_title']}**")

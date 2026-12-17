@@ -1,0 +1,11 @@
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = (ROOT / "views" / "home.py").read_text(encoding="utf-8")
+
+
+def test_explanation_summary_is_wired_into_answer_card():
+    assert "from src.presentation import explanation_terms" in SRC
+    assert '"why_terms"' in SRC
+    assert "explanation_terms(explanation" in SRC
+    assert "st.progress" in SRC
