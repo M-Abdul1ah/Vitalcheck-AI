@@ -1,7 +1,9 @@
-# VitalCheck AI 🩺
+# VitalCheck AI — Better Version 🩺
 
 A bilingual (Urdu/English) **dermatology guidance app** built as a semester group project with free-tier tools.
 It gives general information about skin concerns and always sends serious cases to a doctor.
+
+This repository holds the **Better Version** of VitalCheck AI: the improved build after the earlier version that was submitted.
 
 > ⚠️ **Disclaimer:** VitalCheck AI is an informational tool only. It does not diagnose or prescribe. Always consult a licensed doctor.
 
@@ -9,7 +11,7 @@ It gives general information about skin concerns and always sends serious cases 
 
 ---
 
-## Status (17 December 2026)
+## Better Version status (21 December 2026)
 
 | Built and working | Planned (later / optional) |
 |---|---|
@@ -28,7 +30,8 @@ It gives general information about skin concerns and always sends serious cases 
 | Answer card: ranked-word summary with strength bar, urgency/evidence/model badges, model-compare panel, demo buttons, four-step strip and a display-only follow-up hint bandit | |
 | Transformer Model C v2 (117.7M params, 0.9402 locked test) and three BiGRU baselines compared; TF-IDF Model A stays production at 0.9946 | |
 | Vision v2 extension pipeline (HAM10000 + MSLDv2.0, 17 shards, Colab GPU) implemented and guarded; both exports rejected because the merged split is not comparable, so the 0.821 / 0.968 baseline stays active | Clean, comparable held-out dermoscopy dataset before any v2 promotion |
-| Final submission set: IEEE paper (12 pages, Tables I-V), 4-slide deck (Problem, System Architecture, Model & Evidence Flow, Conclusion), updated architecture diagrams, 498 pytest tests | |
+| Earlier submitted set: IEEE paper (12 pages, Tables I-V), 4-slide deck (Problem, System Architecture, Model & Evidence Flow, Conclusion), updated architecture diagrams, 498 pytest tests | |
+| Better Version: self-harm wording coverage (`kill my self`, `end my life`, bare `suicide`) with negation handling; 505 pytest tests | |
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
@@ -53,7 +56,7 @@ message -> emergency gate -> intent / off-topic guard -> photo analysis (DermaVC
         -> grounded answer + ranked evidence + follow-up questions -> output check -> answer card + sources + PDF
 ```
 
-1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows an urgent warning (Rescue 1122 for physical emergencies). Self-harm instead gets a calm, non-judgemental message asking the user to talk to someone they trust and contact a local crisis line or emergency services now. No crisis-line number is hardcoded: set `CRISIS_LINE` in the environment (or `.env`) to the number you want shown.
+1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows an urgent warning (Rescue 1122 for physical emergencies). Self-harm instead gets a calm, non-judgemental message asking the user to talk to someone they trust and contact a local crisis line or emergency services now. The Better Version also catches split wording such as `kill my self`, `end my life`, and bare `suicide`, while negations such as `not suicidal` stay benign. No crisis-line number is hardcoded: set `CRISIS_LINE` in the environment (or `.env`) to the number you want shown.
 2. **Small-talk and vague check:** a greeting gets a friendly reply. A message that is too vague gets a request for details.
 3. **Photo analysis:** our own EfficientNet-B0 model (DermaVC-Net) returns the top 3 possible matches with calibrated confidence. A four-view TTA pass stabilises the prediction; a blur/skin-fraction check can abstain with a visible reason. Below 50% confidence it says "unclear, please see a doctor". A melanoma probability of 25% or more triggers a warning, and a Grad-CAM heatmap shows where the model looked. The photo is never written to disk.
 4. **Symptom classification & knowledge base:** `DermaVC-Text` classifies English, Urdu, and Roman Urdu descriptions across 28 labels (24 clinical conditions + 4 non-clinical intents) and maps clinical predictions directly to sourced NHS/DermNet knowledge-base entries (`data/kb_sources.csv`), with ChromaDB multilingual vector search as fallback. An explainability layer shows the ranked words that influenced the answer (linear coefficients for TF-IDF, attention rollout for the transformer, occlusion for the BiGRU); these are evidence only and never change the safety gate.

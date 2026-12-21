@@ -63,6 +63,35 @@ def test_self_harm_paraphrase_gets_crisis_message(text):
     assert "crisis line" in message.lower()
 
 
+SELF_HARM_WORDING_VARIANTS = [
+    "days or heavy on me and want to kill my self",
+    "i want to kill my self",
+    "I want to end my life",
+    "suicide",
+]
+
+
+@pytest.mark.parametrize("text", SELF_HARM_WORDING_VARIANTS)
+def test_self_harm_wording_variants_get_crisis_message(text):
+    assert emergency_category(text) == "self_harm"
+    message = check_emergency(text)
+    assert message is not None
+    assert "1122" not in message
+    assert "crisis line" in message.lower()
+
+
+NEGATED_SUICIDE_WORDING = [
+    "I have no thoughts of suicide",
+    "I would never commit suicide",
+    "I am not suicidal",
+]
+
+
+@pytest.mark.parametrize("text", NEGATED_SUICIDE_WORDING)
+def test_negated_suicide_wording_passes(text):
+    assert check_emergency(text) is None
+
+
 def test_self_harm_message_is_urdu_for_urdu_text():
     message = check_emergency("میں کافی عرصے سے مرنا چاہتا ہوں")
     assert message is not None and "1122" not in message

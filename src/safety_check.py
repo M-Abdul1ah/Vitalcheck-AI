@@ -165,7 +165,8 @@ RULES = [
 
 # Self-harm is checked first so it wins over physical red flags in the same message.
 SELF_HARM_PATTERNS = [
-    re.compile(r"\b(want\w*|wanna|wish\w*)\s+(to\s+)?(die|dead)\b|\btake\s+my\s+own\s+life\b|\bkill\s+myself\b"),
+    re.compile(r"\b(want\w*|wanna|wish\w*)\s+(to\s+)?(die|dead)\b|\btake\s+my\s+own\s+life\b"
+               r"|\bkill\s+(?:my\s+self|myself)\b|\bend\s+my\s+life\b|\bsuicid\w*\b"),
     re.compile(r"\b(end|ending|ended|ends)\s+it\s+all\b|\bbetter\s+off\s+dead\b"),
     re.compile(r"\b(hurt|hurting|harms?|harming|cut|cutting|injure|injuring)\s+myself\b"
                 r"|\bdon'?t\s+want\s+to\s+(live|be\s+alive|exist)|\bno\s+reason\s+to\s+live\b"),
@@ -212,6 +213,7 @@ def _strip_negations(t: str) -> str:
     t = re.sub(r"\bpressure\s+marks?\b", " ", t)
     t = re.sub(r"\b(don'?t|do\s+not|doesn'?t|does\s+not|never)\s+want\s+(to\s+)?die\b", " ", t)
     t = re.sub(r"\bno\s+thoughts?\s+of\s+suicid\w*\b", " ", t)
+    t = re.sub(r"\b(no|not|never|without)\s+(any\s+)?(thoughts?\s+of\s+)?(commit(ting)?\s+)?suicid\w*\b", " ", t)
     t = re.sub(r"\b(no|not|without|isn'?t|is\s+not|doesn'?t|does\s+not)\s+(any\s+)?"
                r"(peeling|peel|spreading|spread|turning|fever|bukhar|chhal|trouble\s+breathing|breathing\s+trouble)\b", " ", t)
     t = re.sub(r"\b(chhal|bukhar|peel\w*|spread\w*)\s+(nahi|nahin|not)\b", " ", t)
