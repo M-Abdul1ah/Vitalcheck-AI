@@ -6,6 +6,7 @@ import streamlit as st
 
 from src.limits import MAX_INPUT_CHARS as MAX_CHARS, check_input_length, check_rate_limit, normalize_prompt
 from src.pipeline import DEFAULT_MIN_MATCH_SCORE, run_pipeline
+from src.intake import FIELDS, build_intake_prompt, intake_completeness, parse_intake_prompt
 from src.report_gen import build_report
 from src.vision_agent import ImageError, prepare_image
 from src import skin_model
@@ -79,6 +80,13 @@ TEXT = {
         "followup_title": "Helpful questions to consider (or share with your doctor):",
         "source_ref": "Source:",
         "context_used": "Earlier message + this message:",
+        "intake_title": "Guided symptom checklist",
+        "intake_help": "Fill in whatever you know, then send. You can still write free text as well.",
+        "intake_submit": "Send checklist",
+        "gap_title": "Details that would sharpen this answer",
+        "gap_note": "Answering these can improve the match. They are optional.",
+        "triage_title": "Confidence in this answer",
+        "triage_note": "Calculated from model confidence, sources, and how complete your description is.",
     },
     "ur": {
         "title": "آپ کی جلد کیا کہہ رہی ہے؟",
@@ -139,6 +147,13 @@ TEXT = {
         "followup_title": "مزید غور کرنے یا ڈاکٹر کو بتانے کے لیے مفید سوالات:",
         "source_ref": "ماخذ:",
         "context_used": "پہلا پیغام + یہ پیغام:",
+        "intake_title": "علامات کی رہنما فہرست",
+        "intake_help": "جو معلوم ہو وہ بھریں اور بھیجیں۔ آپ آزاد متن بھی لکھ سکتے ہیں۔",
+        "intake_submit": "فہرست بھیجیں",
+        "gap_title": "یہ معلومات جواب کو بہتر بنا سکتی ہیں",
+        "gap_note": "ان کے جواب دینے سے مماثلت بہتر ہو سکتی ہے۔ یہ لازمی نہیں۔",
+        "triage_title": "اس جواب پر اعتماد",
+        "triage_note": "یہ ماڈل کے اعتماد، ماخذ اور تفصیل کی مکمل ہونے سے ناپا گیا ہے۔",
     },
 }
 
@@ -490,6 +505,29 @@ def render_answer_strip(m):
         st.caption(t["model_compare_note"])
 
 
+def render_triage(m):
+    """Show the information-only confidence score attached by the pipeline."""
+    triage = m.get("triage")
+    if not triage:
+        return
+    pct = round(float(triage["score"]) * 100)
+    with st.expander(f"{t['triage_title']}: {pct}% ({triage['label_text']})"):
+        st.progress(float(triage["score"]))
+        st.caption(t["triage_note"])
+        st.caption(triage["disclaimer"])
+
+
+def render_gaps(m):
+    """Show optional follow-up questions for details the user did not provide."""
+    gaps = m.get("gaps") or []
+    if not gaps:
+        return
+    with st.expander(t["gap_title"]):
+        st.caption(t["gap_note"])
+        for gap in gaps:
+            st.markdown(f"- {gap['question']}")
+
+
 def render_message(m):
     if m["role"] == "user":
         render_user(m["content"], m.get("photo"))
@@ -503,6 +541,8 @@ def render_message(m):
                 render_text_pred(m["text_pred"], m.get("explanation"))
             st.markdown(m["content"])
             render_answer_strip(m)
+            render_triage(m)
+            render_gaps(m)
             if m.get("context_used"):
                 st.caption(f"{t['context_used']} “{m['context_used']}”")
             if m.get("vision"):
@@ -536,6 +576,7 @@ MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", str(DEFAULT_MIN_MATCH_SCORE
 
 def handle(prompt, photo=None):
     prompt = normalize_prompt(prompt)
+    answers = parse_intake_prompt(prompt)
     if not prompt and photo is None:
         return
     if prompt:
@@ -563,6 +604,7 @@ def handle(prompt, photo=None):
         prompt,
         photo=photo,
         lang=lang,
+        answers=answers,
         history=history,
         text_model_obj=tmodel,
         vision_model_obj=vmodel,
@@ -623,6 +665,27 @@ chat_tab, workflow_tab = st.tabs([t["chat_tab"], t["workflow_tab"]])
 
 with chat_tab:
     st.markdown(f'<div class="notice">{t["notice"]}</div>', unsafe_allow_html=True)
+
+    with st.expander(t["intake_title"], expanded=False):
+        st.caption(t["intake_help"])
+        answers = {}
+        option_key = "options_ur" if lang == "ur" else "options_en"
+        for field in FIELDS:
+            label = field["ur"] if lang == "ur" else field["en"]
+            answers[field["key"]] = st.selectbox(
+                label,
+                [""] + field[option_key],
+                key=f"intake_{field['key']}",
+            )
+        completeness = intake_completeness(answers, lang)
+        st.caption(f"{completeness['answered']}/{completeness['total']}")
+        st.button(
+            t["intake_submit"],
+            key="intake_submit",
+            disabled=completeness["answered"] == 0,
+            on_click=set_pending,
+            args=(build_intake_prompt(answers, lang),),
+        )
 
     if not st.session_state.messages and not prompt:
         st.markdown(f'<div class="hero-title">{t["title"]}</div>', unsafe_allow_html=True)
