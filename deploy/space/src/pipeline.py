@@ -9,15 +9,34 @@ import time
 from typing import Any, Callable
 
 from src.followup import suggest_followups
+from src.gap_analysis import find_missing_information
 from src.input_guard import has_skin_signal, is_probably_off_topic, is_too_vague, normalize
+from src.intake import build_intake_prompt
 from src.intent import classify_intent
 from src.kb import build_answer, lookup_titles, to_sources
 from src.output_check import apply_output_check
 from src.safety_check import check_emergency
+from src.triage import triage_confidence
 from src.trace import make_trace, ms_since, skipped
 from src.trace import step as trace_step
 
 DEFAULT_MIN_MATCH_SCORE = float(os.getenv("MIN_MATCH_SCORE", "0.30"))
+
+
+def _with_intake_extras(
+    msg: dict[str, Any],
+    prompt: str,
+    answers: dict[str, Any] | None,
+    lang: str,
+) -> dict[str, Any]:
+    """Attach the gap panel and information-only confidence to a clinical answer."""
+    if "triage" in msg:
+        return msg
+    gaps = find_missing_information(prompt, answers, lang)
+    msg["gaps"] = gaps
+    msg["triage"] = triage_confidence(msg, lang)
+    return msg
+
 
 # Words that usually point back to the previous message instead of naming a new symptom.
 FOLLOWUP_WORDS = {
@@ -104,6 +123,7 @@ def run_pipeline(
     photo: bytes | None = None,
     lang: str = "en",
     *,
+    answers: dict[str, Any] | None = None,
     history: list[str] | None = None,
     text_model_obj: Any = None,
     vision_model_obj: Any = None,
@@ -249,14 +269,15 @@ def run_pipeline(
             )
         )
         trace = make_trace(prompt, steps, "warning", t["need_details"])
+        vague_msg: dict[str, Any] = {
+            "role": "assistant",
+            "kind": "info",
+            "content": t["need_details"],
+            "followups": suggest_followups(confident=False, lang=lang),
+        }
         return {
             "status": "too_vague",
-            "message": {
-                "role": "assistant",
-                "kind": "info",
-                "content": t["need_details"],
-                "followups": suggest_followups(confident=False, lang=lang),
-            },
+            "message": _with_intake_extras(vague_msg, prompt, answers, lang),
             "trace": trace,
             "report": None,
         }
@@ -352,6 +373,9 @@ def run_pipeline(
         search_text = top_vision.get("label_en") or top_vision.get("code") or ""
     if context_text:
         search_text = f"{context_text} {prompt}".strip()
+    structured = build_intake_prompt(answers, lang)
+    if structured:
+        search_text = f"{structured} {search_text}".strip()
 
     # A low-confidence clinical guess on text with no skin signal is noise,
     # not a diagnosis.  It must not select a knowledge-base entry by title.
@@ -595,6 +619,8 @@ def run_pipeline(
             msg["explanation"] = explanation
     if context_text:
         msg["context_used"] = search_text
+
+    _with_intake_extras(msg, prompt, answers, lang)
 
     trace = make_trace(prompt, steps, tone, end)
     return {"status": status, "message": msg, "trace": trace, "report": report}

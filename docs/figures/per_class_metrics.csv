@@ -1,0 +1,29 @@
+index,label,display_name,precision,recall,f1,support
+0,eczema,Eczema (Atopic Dermatitis),1.0000,1.0000,1.0000,6
+1,psoriasis,Psoriasis (Scaly Plaques),1.0000,1.0000,1.0000,6
+2,acne,Acne Vulgaris (Pimples/Blackheads),1.0000,1.0000,1.0000,6
+3,ringworm,Ringworm (Tinea Corporis),1.0000,1.0000,1.0000,6
+4,contact_dermatitis,Contact Dermatitis,1.0000,1.0000,1.0000,6
+5,hives,Hives (Urticaria),1.0000,1.0000,1.0000,6
+6,scabies,Scabies (Mite Infestation),1.0000,1.0000,1.0000,6
+7,cellulitis,Cellulitis (Bacterial Skin Infection),1.0000,1.0000,1.0000,6
+8,melanoma_warning_signs,Melanoma Warning Signs (Suspicious Mole),1.0000,1.0000,1.0000,6
+9,dandruff,Dandruff (Seborrheic Dermatitis),1.0000,1.0000,1.0000,6
+10,fungal_infection,Fungal Skin Infection,1.0000,1.0000,1.0000,6
+11,warts,Warts (Verruca),1.0000,1.0000,1.0000,6
+12,impetigo,Impetigo (Crusted Sores),1.0000,1.0000,1.0000,6
+13,vitiligo,Vitiligo (White Patches),1.0000,1.0000,1.0000,6
+14,heat_rash,Heat Rash (Prickly Heat),1.0000,1.0000,1.0000,6
+15,sunburn,Sunburn,1.0000,1.0000,1.0000,6
+16,insect_bites,Insect Bites,1.0000,1.0000,1.0000,6
+17,dry_skin,Dry Skin (Xerosis),1.0000,1.0000,1.0000,6
+18,folliculitis,Folliculitis (Hair Follicle Infection),0.8571,1.0000,0.9231,6
+19,boils,Boils (Furuncles),1.0000,1.0000,1.0000,6
+20,keratosis_pilaris,Keratosis Pilaris,1.0000,1.0000,1.0000,6
+21,melasma,Melasma (Dark Skin Patches),1.0000,1.0000,1.0000,6
+22,cold_sores,Cold Sores (Herpes Simplex),1.0000,1.0000,1.0000,6
+23,scalp_lice,Scalp Lice (Head Lice),1.0000,0.8333,0.9091,6
+24,greeting,Greeting / Small Talk,1.0000,1.0000,1.0000,10
+25,too_vague,Too Vague / Needs Details,1.0000,1.0000,1.0000,10
+26,off_topic,Off-Topic Query,1.0000,1.0000,1.0000,10
+27,other_skin,Other Skin / Hair / Nail Condition,1.0000,1.0000,1.0000,10

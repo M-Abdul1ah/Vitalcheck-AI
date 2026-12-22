@@ -31,7 +31,7 @@ This repository holds the **Better Version** of VitalCheck AI: the improved buil
 | Transformer Model C v2 (117.7M params, 0.9402 locked test) and three BiGRU baselines compared; TF-IDF Model A stays production at 0.9946 | |
 | Vision v2 extension pipeline (HAM10000 + MSLDv2.0, 17 shards, Colab GPU) implemented and guarded; both exports rejected because the merged split is not comparable, so the 0.821 / 0.968 baseline stays active | Clean, comparable held-out dermoscopy dataset before any v2 promotion |
 | Earlier submitted set: IEEE paper (12 pages, Tables I-V), 4-slide deck (Problem, System Architecture, Model & Evidence Flow, Conclusion), updated architecture diagrams, 498 pytest tests | |
-| Better Version: self-harm wording coverage (`kill my self`, `end my life`, bare `suicide`) with negation handling; 505 pytest tests | |
+| Better Version: self-harm wording coverage (`kill my self`, `end my life`, bare `suicide`) with negation handling; guided symptom checklist, optional-detail gap panel, information-only confidence score, per-class metrics + confusion matrix, and a 5-slide deck with sequential IEEE figure numbering; 526 pytest tests | |
 
 An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A agents is kept on the branch `archive/llm-prototype`. Gemini was dropped once our own models (`DermaVC-Net` and `DermaVC-Text`) were integrated.
 
@@ -51,13 +51,13 @@ The token is read from the environment and is never written to the repo.
 ## How it works
 
 ```text
-message -> emergency gate -> intent / off-topic guard -> photo analysis (DermaVC-Net + quality/TTA/abstention)
+message / guided symptom checklist -> emergency gate -> intent / off-topic guard -> photo analysis (DermaVC-Net + quality/TTA/abstention)
         -> symptom classifier (DermaVC-Text) + explainability -> sourced KB / ChromaDB fallback
-        -> grounded answer + ranked evidence + follow-up questions -> output check -> answer card + sources + PDF
+        -> grounded answer + optional-detail gap panel + information-only confidence -> output check -> answer card + sources + PDF
 ```
 
 1. **Emergency gate:** fixed rules and patterns. A red-flag phrase stops everything and shows an urgent warning (Rescue 1122 for physical emergencies). Self-harm instead gets a calm, non-judgemental message asking the user to talk to someone they trust and contact a local crisis line or emergency services now. The Better Version also catches split wording such as `kill my self`, `end my life`, and bare `suicide`, while negations such as `not suicidal` stay benign. No crisis-line number is hardcoded: set `CRISIS_LINE` in the environment (or `.env`) to the number you want shown.
-2. **Small-talk and vague check:** a greeting gets a friendly reply. A message that is too vague gets a request for details.
+2. **Small-talk, vague check and guided intake:** a greeting gets a friendly reply; a vague message gets a request for details. The optional symptom checklist collects body area, duration, appearance, feeling, spread and fever/unwell state, then passes them into the same pipeline as free text. The answer card shows an optional gap panel for details that were not supplied, plus an information-only confidence score; neither is a diagnosis or an urgency rating.
 3. **Photo analysis:** our own EfficientNet-B0 model (DermaVC-Net) returns the top 3 possible matches with calibrated confidence. A four-view TTA pass stabilises the prediction; a blur/skin-fraction check can abstain with a visible reason. Below 50% confidence it says "unclear, please see a doctor". A melanoma probability of 25% or more triggers a warning, and a Grad-CAM heatmap shows where the model looked. The photo is never written to disk.
 4. **Symptom classification & knowledge base:** `DermaVC-Text` classifies English, Urdu, and Roman Urdu descriptions across 28 labels (24 clinical conditions + 4 non-clinical intents) and maps clinical predictions directly to sourced NHS/DermNet knowledge-base entries (`data/kb_sources.csv`), with ChromaDB multilingual vector search as fallback. An explainability layer shows the ranked words that influenced the answer (linear coefficients for TF-IDF, attention rollout for the transformer, occlusion for the BiGRU); these are evidence only and never change the safety gate.
 5. **Answer & follow-up questions:** built strictly from the matched knowledge-base entries alongside clarifying follow-up questions (`src/followup.py`). A mole-type photo result adds the ABCDE mole advice.
@@ -73,6 +73,15 @@ message -> emergency gate -> intent / off-topic guard -> photo analysis (DermaVC
 ## Tech stack (free)
 
 Streamlit, PyTorch + torchvision (`DermaVC-Net`), scikit-learn + Transformers (`DermaVC-Text`), ChromaDB, sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`), Pillow, fpdf2, pytest, GitHub Actions.
+
+## Paper figures and slide deck
+
+The current deck has five slides with sequential IEEE-style figure numbers: Fig. 1 (six-layer architecture), Fig. 2 (model and evidence flow), and Fig. 3 (confusion matrix with a Table I snapshot). Captions and the editable Draw.io source are described in `docs/PAPER_FIGURES.md`; the generated CSV/PNG artifacts live in `docs/figures/`.
+
+```powershell
+venv\Scripts\python.exe scripts/generate_paper_figures.py
+venv\Scripts\python.exe scripts/update_presentation.py
+```
 
 ## Setup
 
@@ -112,6 +121,10 @@ src/output_check.py         output check (rules)
 src/pipeline.py             single pure-Python end-to-end pipeline
 src/kb.py                   knowledge-base loader, source citations, answer builder
 src/followup.py             bilingual clarifying follow-up questions
+src/intake.py               structured symptom checklist fields and prompt parsing
+src/gap_analysis.py         optional-detail gap questions for the answer card
+src/triage.py               information-only confidence score
+src/report_figures.py       architecture / confusion-matrix figures and Draw.io source
 src/embed_store.py          builds the ChromaDB knowledge base
 src/retriever.py            knowledge-base search
 src/vision_agent.py         photo preparation

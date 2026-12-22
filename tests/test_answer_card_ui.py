@@ -54,3 +54,21 @@ def test_followup_hint_bandit_is_wired_into_answer_card():
     assert "HINT_INDEX" in SRC
     assert '"hint_title"' in SRC
     assert '"hint_helpful"' in SRC
+
+
+def test_structured_intake_form_is_wired_into_chat():
+    assert "from src.intake import" in SRC
+    assert "build_intake_prompt" in SRC
+    assert "intake_completeness" in SRC
+    assert '"intake_title"' in SRC
+    assert "st.selectbox" in SRC
+    assert "args=(build_intake_prompt" in SRC
+    assert "on_click=set_pending" in SRC
+
+
+def test_gap_and_triage_panels_are_wired_into_answer_card():
+    assert "render_gaps" in SRC
+    assert "render_triage" in SRC
+    assert '"gap_title"' in SRC
+    assert '"triage_title"' in SRC
+    assert "triage[\"disclaimer\"]" in SRC
