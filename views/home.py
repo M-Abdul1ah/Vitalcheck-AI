@@ -525,7 +525,7 @@ def render_gaps(m):
     with st.expander(t["gap_title"]):
         st.caption(t["gap_note"])
         for gap in gaps:
-            st.markdown(f"- {gap['question']}")
+            st.markdown(f"- {html.escape(str(gap.get('question','')))}")
 
 
 def render_message(m):
@@ -539,7 +539,8 @@ def render_message(m):
         with st.chat_message("assistant", avatar="🩺"):
             if m.get("text_pred"):
                 render_text_pred(m["text_pred"], m.get("explanation"))
-            st.markdown(m["content"])
+            # Render as plain text to prevent XSS (user/pipeline content must never execute as HTML).
+            st.markdown(str(m.get("content") or "").replace("<", "&lt;").replace(">", "&gt;"))
             render_answer_strip(m)
             render_triage(m)
             render_gaps(m)
@@ -556,7 +557,7 @@ def render_message(m):
                 for i, q in enumerate(m["followups"]):
                     if m is st.session_state.messages[-1] and i == hint_index:
                         st.caption(t["hint_title"])
-                        st.markdown(f"- **{q}**")
+                        st.markdown(f"- **{html.escape(str(q))}**")
                         if st.session_state.get("bandit_rewarded"):
                             st.caption(t["hint_saved"])
                         elif st.button(
@@ -567,7 +568,7 @@ def render_message(m):
                             st.session_state.bandit_rewarded = True
                             st.rerun()
                     else:
-                        st.markdown(f"- {q}")
+                        st.markdown(f"- {html.escape(str(q))}")
             render_sources(m.get("sources"))
 
 
