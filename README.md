@@ -37,16 +37,7 @@ An earlier prototype with an external LLM (Groq / Gemini / LangChain) and A2A ag
 
 ## Public demo
 
-**Free option:** Streamlit Community Cloud hosts public apps for free from GitHub. See `deploy/STREAMLIT_CLOUD.md` for the exact steps.
-
-**Hugging Face Space:** a ready-to-upload copy is in `deploy/space/` (pinned dependencies, bundled KB, text model and vision checkpoint). Spaces no longer offer a Streamlit SDK; this bundle uses the Docker SDK, which requires a PRO/Team plan. With such a plan:
-
-```powershell
-$env:HF_TOKEN = "<your Hugging Face write token>"
-venv\Scripts\python.exe scripts/upload_space.py mabdullah218/vitalcheck-ai
-```
-
-The token is read from the environment and is never written to the repo.
+**Live demo:** Streamlit Community Cloud hosts the public app at https://vitalcheck-ai.streamlit.app from GitHub. See `deploy/STREAMLIT_CLOUD.md` for the deployment steps.
 
 ## How it works
 

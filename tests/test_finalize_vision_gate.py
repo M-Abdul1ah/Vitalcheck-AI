@@ -38,7 +38,6 @@ def _redirect(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     )
     monkeypatch.setattr(finalize, "ACTIVE_MODEL", tmp_path / "active_model.pt")
     monkeypatch.setattr(finalize, "ACTIVE_POLICY", tmp_path / "active_policy.json")
-    monkeypatch.setattr(finalize, "DEPLOY_MODEL", tmp_path / "deploy" / "model.pt")
 
 
 def test_activate_refuses_weak_metrics(tmp_path, monkeypatch, capsys):

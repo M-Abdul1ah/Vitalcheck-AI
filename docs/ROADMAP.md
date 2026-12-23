@@ -22,7 +22,7 @@ Bilingual (Urdu/English) dermatology guidance app. Our own models read a skin ph
 | 4 | Answer text comes from the knowledge base, shown with sources | Every model class maps to a knowledge-base entry |
 | 5 | A2A, voice, accounts, analytics dashboard = **cut** | Mention as "explored, deferred" in the paper |
 | 6 | Models and data files never go in Git | `.pt` to Hugging Face Hub |
-| 7 | Deployment: Hugging Face Spaces for now. **Vercel is parked** | Vercel cannot run Streamlit or torch. Would need a frontend + API split |
+| 7 | Deployment: Streamlit Community Cloud (`vitalcheck-ai.streamlit.app`). **Vercel is parked** | Vercel cannot run Streamlit or torch. Would need a frontend + API split |
 
 ## 3. Architecture
 
@@ -141,7 +141,7 @@ Answer + sources + photo card -> Workflow tab -> PDF report
 
 | | Task |
 |---|---|
-| [ ] | Deploy on Hugging Face Spaces (model files from Hugging Face Hub, Gemini key in secrets) |
+| [x] | Deploy on Streamlit Community Cloud (`vitalcheck-ai.streamlit.app`) |
 | [ ] | Live link and screenshots in README |
 | [ ] | Demo video (2 min) |
 | [ ] | Later, only if time: Vercel frontend + API backend |

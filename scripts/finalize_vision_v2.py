@@ -6,9 +6,8 @@ the three exported files into one folder on this machine):
     python scripts/finalize_vision_v2.py --from <folder-with-exports>
 
 The script never invents metrics: it only copies files that actually exist.
-It copies the new checkpoint/policy into the app, keeps backups of the old
-ones, and syncs the runtime files to deploy/space/. The paper is updated
-separately from the real metrics JSON.
+It copies the new checkpoint/policy into the app and keeps backups of the old
+ones. The paper is updated separately from the real metrics JSON.
 """
 from __future__ import annotations
 
@@ -31,7 +30,6 @@ DEST = {
 }
 ACTIVE_MODEL = ROOT / "models" / "C_effnet_finetune_seed7.pt"
 ACTIVE_POLICY = ROOT / "training" / "results" / "final_policy.json"
-DEPLOY_MODEL = ROOT / "deploy" / "space" / "models" / "C_effnet_finetune_seed7.pt"
 
 BASELINE_TEST_ACC = 0.821
 BASELINE_MELANOMA_AUC = 0.968
@@ -86,11 +84,7 @@ def main() -> int:
                 print(f"backup {dest.relative_to(ROOT)} -> {backup.relative_to(ROOT)}")
             shutil.copy2(src, dest)
             print(f"activated {dest.relative_to(ROOT)}")
-        if DEPLOY_MODEL.parent.exists():
-            shutil.copy2(DEST["model"], DEPLOY_MODEL)
-            print(f"synced model -> {DEPLOY_MODEL.relative_to(ROOT)}")
-
-    print("Next: update paperwork/build_paper_v2.py with the REAL metrics, rebuild the paper, run pytest, sync deploy/space, push both branches, reboot Streamlit and do live QA.")
+    print("Next: update paperwork/build_paper_v2.py with the REAL metrics, rebuild the paper, run pytest, push to GitHub, and do live QA on Streamlit Cloud.")
     return 0
 
 

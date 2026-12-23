@@ -34,8 +34,7 @@ D:\Vitalcheck-AI\venv\Scripts\python.exe scripts\finalize_vision_v2.py --from D:
 By default this only copies the checkpoint and prints the REAL metrics. The active model/policy is NOT replaced. Promotion requires the explicit `--activate` flag, and the script now refuses activation automatically unless `test_acc > 0.821` **and** `melanoma_auc > 0.968`.
 
 Then: update the paper tables with the REAL metrics → rebuild DOCX/PDF and verify →
-run the full suite → sync `deploy/space/` → commit/push both branches → reboot
-Streamlit → live QA.
+run the full suite → commit/push → Streamlit Cloud redeploys automatically → live QA.
 
 ## 3. Extra testing checklist
 
