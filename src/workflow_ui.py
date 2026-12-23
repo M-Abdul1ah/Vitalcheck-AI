@@ -69,16 +69,17 @@ var dot=document.getElementById("dot"),logEl=document.getElementById("wflog"),re
     inspEl=document.getElementById("wfinsp"),strip=document.getElementById("wfstrip"),clk=document.getElementById("wfclk");
 var run=0,pinned=null,DATA={},reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function fmt(ms){return ms>=1000?(ms/1000).toFixed(1)+" s":ms+" ms"}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function setState(id,s){var g=document.getElementById("n-"+id);if(!g)return;g.setAttribute("class",CLS[s]);g.querySelector("rect").style.strokeDasharray=(s==="skip")?"4 3":""}
 function setSub(id,tx){var e=document.querySelector("#n-"+id+" .sub");if(e)e.textContent=tx}
-function block(l,tx){return "<div class=\"lb\">"+l+"</div><div style=\"line-height:1.5;word-break:break-word\">"+tx+"</div>"}
+function block(l,tx){return "<div class=\"lb\">"+esc(l)+"</div><div style=\"line-height:1.5;word-break:break-word\">"+esc(tx)+"</div>"}
 function insp(id){
   var d=DATA[id];
-  if(!d){inspEl.innerHTML="<div style=\"color:var(--muted)\">"+NAMES[id]+"</div>";return}
-  var h="<div style=\"display:flex;justify-content:space-between;gap:8px;align-items:baseline\"><span style=\"font-weight:600\">"+NAMES[id]+"</span><span style=\"font-size:11px;color:var(--muted);text-align:right\">"+MODEL[id]+(d.ms?" · "+fmt(d.ms):"")+"</span></div>";
+  if(!d){inspEl.innerHTML="<div style=\"color:var(--muted)\">"+esc(NAMES[id])+"</div>";return}
+  var h="<div style=\"display:flex;justify-content:space-between;gap:8px;align-items:baseline\"><span style=\"font-weight:600\">"+esc(NAMES[id])+"</span><span style=\"font-size:11px;color:var(--muted);text-align:right\">"+esc(MODEL[id])+(d.ms?" · "+fmt(d.ms):"")+"</span></div>";
   h+=block(LBL.received,d.inn||"-");
-  if(d.matches){h+="<div class=\"lb\">"+LBL.returned+"</div>";d.matches.forEach(function(m){h+="<div class=\"mb\"><span style=\"min-width:110px\">"+m[0]+"</span><span class=\"mt\"><span class=\"mf\" style=\"width:"+Math.round(m[1]*100)+"%\"></span></span><span style=\"min-width:32px;text-align:right\">"+m[1].toFixed(2)+"</span></div>"})}
-  else if(d.stream){h+="<div class=\"lb\">"+LBL.returned+"</div><div style=\"white-space:pre-wrap;line-height:1.5\">"+d.stream+"</div>"}
+  if(d.matches){h+="<div class=\"lb\">"+esc(LBL.returned)+"</div>";d.matches.forEach(function(m){h+="<div class=\"mb\"><span style=\"min-width:110px\">"+esc(m[0])+"</span><span class=\"mt\"><span class=\"mf\" style=\"width:"+Math.round(m[1]*100)+"%\"></span></span><span style=\"min-width:32px;text-align:right\">"+m[1].toFixed(2)+"</span></div>"})}
+  else if(d.stream){h+="<div class=\"lb\">"+esc(LBL.returned)+"</div><div style=\"white-space:pre-wrap;line-height:1.5\">"+esc(d.stream)+"</div>"}
   else{h+=block(LBL.returned,d.out||"-")}
   inspEl.innerHTML=h;
 }
@@ -106,7 +107,7 @@ async function play(){
     cum+=ms;
     setState(id,st.st);setSub(id,st.sub||fmt(ms));
     clk.textContent=LBL.elapsed+" "+cum.toLocaleString()+" ms";
-    var row=document.createElement("div");row.innerHTML="<span style=\"display:inline-block;min-width:58px;color:var(--muted)\">+"+cum.toLocaleString()+" ms</span><span style=\"color:var(--muted)\">"+NAMES[id]+"</span> · "+st.log;logEl.appendChild(row);
+    var row=document.createElement("div");row.innerHTML="<span style=\"display:inline-block;min-width:58px;color:var(--muted)\">+"+cum.toLocaleString()+" ms</span><span style=\"color:var(--muted)\">"+esc(NAMES[id])+"</span> · "+esc(st.log);logEl.appendChild(row);
     if(ms>0){var sg=document.createElement("div"),c=SEG[st.st]||SEG.done;sg.className="sg";sg.style.width=Math.max(4,ms/total*100)+"%";sg.style.background=c[0];sg.style.color=c[1];sg.textContent=NAMES[id]+" "+fmt(ms);sg.title=sg.textContent;strip.appendChild(sg)}
     if(!pinned||pinned===id)insp(id);
     if(st.edge){await moveDot(st.edge,320,st.st==="alert"?"#E24B4A":"#378ADD",me);if(me!==run)return}
@@ -179,13 +180,23 @@ def render_trace(trace: dict | None, lang: str = "en", height: int = 640) -> Non
         "total": "Total" if lang == "en" else "کل",
         "skipped": "skipped" if lang == "en" else "نظرانداز",
     }
+    # Escape HTML-significant characters in JSON embedded inside a <script> tag
+    # so untrusted trace content cannot close the script or inject markup/JS.
+    def safe_json(obj):
+        return (
+            json.dumps(obj)
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026")
+        )
+
     html = (
         TEMPLATE.replace("__BODY__", body)
-        .replace("__NAMES__", json.dumps(NAMES[lang]))
-        .replace("__SUB__", json.dumps(SUB))
-        .replace("__MODEL__", json.dumps(MODEL))
-        .replace("__TRACE__", json.dumps(trace) if trace else "null")
-        .replace("__LBL__", json.dumps(labels))
+        .replace("__NAMES__", safe_json(NAMES[lang]))
+        .replace("__SUB__", safe_json(SUB))
+        .replace("__MODEL__", safe_json(MODEL))
+        .replace("__TRACE__", safe_json(trace) if trace else "null")
+        .replace("__LBL__", safe_json(labels))
         .replace("__RTL__", "true" if lang == "ur" else "false")
     )
     st.iframe(html, height=height)
